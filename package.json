@@ -1,10 +1,10 @@
 {
-	"name": "boilerplate",
-	"description": "Boilerplate: Typescript, Webpack, Isomorphic React, Sass, Handlebars, Material UI",
-	"version": "3.0.0",
+	"name": "moe-moe-kanji",
+	"description": "Moe Moe Kanji",
+	"version": "1.0.0",
 	"main": "server.ts",
 	"author": "Fun Maker",
-	"repository": "https://github.com/funmaker/webapp-boilerplate",
+	"repository": "https://github.com/sebimoe/moe-moe-kanji",
 	"engines": {
 		"node": ">=14.0.0",
 		"npm": ">=7.0.0"
@@ -21,6 +21,7 @@
 		"lint-fix": "eslint --ext .js --ext .jsx --ext .ts --ext .tsx --ignore-path .gitignore . --fix"
 	},
 	"dependencies": {
+		"@dimforge/rapier2d-compat": "^0.12.0",
 		"@emotion/styled": "^11.11.0",
 		"@mui/material": "^5.15.5",
 		"@mui/styled-engine": "^5.15.5",

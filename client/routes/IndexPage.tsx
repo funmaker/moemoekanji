@@ -1,27 +1,23 @@
-import React, { useEffect, useReducer } from 'react';
-import { keyframes, Paper, styled } from '@mui/material';
-import { IndexPageResponse } from "../../types/api";
-import usePageData from "../hooks/usePageData";
-
-const busyBraile = ['⠙', '⠸', '⢰', '⣠', '⣄', '⡆', '⠇', '⠋'];
+import React, { useCallback, useState } from 'react';
+import { Button, keyframes, Paper, styled } from '@mui/material';
+import kanjivg from "../components/kanji/kanjivg";
+import Kanji from '../components/kanji/Kanji';
+import useGame from "../hooks/useGame";
 
 export default function IndexPage() {
-  const { pageData } = usePageData<IndexPageResponse>();
-  const [counter, incCounter] = useReducer(acc => acc + 1, 0);
-  
-  useEffect(() => {
-    const id = setInterval(incCounter, 100);
-    return () => clearInterval(id);
-  }, []);
+  const { canvasRef, addObject } = useGame();
+  const [selectedKanji, setSelectedKanji] = useState<string | null>(null);
   
   return (
     <StyledIndexPage>
       <StyledPaper>
-        {busyBraile[counter % busyBraile.length]}
-        &ensp;
-        {pageData?.kek}
-        &ensp;
-        {busyBraile[counter % busyBraile.length]}
+        <div>
+          {Object.keys(kanjivg).map(kanji => <KanjiButton key={kanji} kanji={kanji} onSelect={setSelectedKanji} />)}
+        </div>
+        <center>
+          {selectedKanji && <Kanji char={selectedKanji} addObject={addObject} />}
+        </center>
+        <Game ref={canvasRef} />
       </StyledPaper>
       <StyledBubbles>
         <StyledBubble />
@@ -39,6 +35,21 @@ export default function IndexPage() {
   );
 }
 
+interface KanjiButtonProps {
+  kanji: string;
+  onSelect: (kanji: string) => void;
+}
+
+function KanjiButton({ kanji, onSelect }: KanjiButtonProps) {
+  const onClick = useCallback(() => onSelect(kanji), [kanji, onSelect]);
+  
+  return (
+    <Button key={kanji} variant="text" onClick={onClick}>
+      {kanji}
+    </Button>
+  );
+}
+
 const StyledPaper = styled(Paper)`
     padding: 2em;
 `;
@@ -51,6 +62,15 @@ const StyledIndexPage = styled("div")`
   align-items: center;
   justify-content: center;
   background: linear-gradient(to bottom right, #50a3a2 0%, #53e3a6 100%);
+`;
+
+const Game = styled("canvas")`
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 `;
 
 const StyledBubbles = styled("div")`

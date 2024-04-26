@@ -67,6 +67,9 @@ export default {
             },
           },
         ],
+      }, {
+        test: /\.jsonl$/i,
+        use: 'raw-loader',
       },
     ],
   },

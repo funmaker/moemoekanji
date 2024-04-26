@@ -71,6 +71,9 @@ export default {
       }, {
         test: /\.sql$/i,
         use: 'raw-loader',
+      }, {
+        test: /\.jsonl$/i,
+        use: 'raw-loader',
       },
     ],
   },
