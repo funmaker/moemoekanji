@@ -11,9 +11,9 @@ export default function KanjiPage() {
   return (
     <Container maxWidth="md">
       <StyledPaper>
-        <div>
+        <StyledDiv>
           {Object.keys(kanjivg).map(kanji => <KanjiButton key={kanji} kanji={kanji} onSelect={setSelectedKanji} />)}
-        </div>
+        </StyledDiv>
         <center>
           {selectedKanji && <Kanji char={selectedKanji} addObject={addObject} />}
         </center>
@@ -38,8 +38,22 @@ function KanjiButton({ kanji, onSelect }: KanjiButtonProps) {
   );
 }
 
+const StyledDiv = styled("div")`
+    display: flex;
+    flex-wrap: wrap;
+    max-height: 8em;
+    max-width: 40em;
+    overflow: auto;
+    & > * {
+      padding: 0.125em 0.25em !important;
+      min-width: 2.5em !important;
+      margin: 0.25em 0.25em;
+      background: #aaa;
+    }
+`;
+
 const StyledPaper = styled(Paper)`
-    padding: 2em;
+    padding: 0.5em;
 `;
 
 const Game = styled("canvas")`
