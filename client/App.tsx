@@ -1,12 +1,16 @@
 import React, { useEffect } from 'react';
 import { Router, Route, Switch, useLocation } from "wouter";
+import { CssBaseline, ThemeProvider } from "@mui/material";
 import { toast, ToastContainer } from "react-toastify";
 import { PageDataProvider } from "./hooks/usePageData";
 import { SSRProvider } from "./hooks/useSSR";
 import IndexPage from "./routes/IndexPage";
 import NotFoundPage from "./routes/NotFoundPage";
 import Layout from "./components/Layout";
+import theme from "./theme";
 import "./globals.css";
+import KanaPage from "./routes/KanaPage";
+import KanjiPage from "./routes/KanjiPage";
 
 interface AppProps {
   initialData: any;
@@ -37,16 +41,23 @@ export default function App({ initialData }: AppProps) {
   }, [initialData, navigate]);
   
   return (
-    <SSRProvider>
-      <PageDataProvider initialData={initialData}>
-        <Router>
-          <Switch>
-            <Route path="/"><Layout><IndexPage /></Layout></Route>
-            <Route><Layout><NotFoundPage /></Layout></Route>
-          </Switch>
-        </Router>
-        <ToastContainer position="bottom-right" newestOnTop />
-      </PageDataProvider>
-    </SSRProvider>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <SSRProvider>
+        <PageDataProvider initialData={initialData}>
+          <Layout>
+            <Router>
+              <Switch>
+                <Route path="/"><IndexPage /></Route>
+                <Route nest path="/kana"><KanaPage /></Route>
+                <Route nest path="/kanji"><KanjiPage /></Route>
+                <Route><NotFoundPage /></Route>
+              </Switch>
+            </Router>
+          </Layout>
+          <ToastContainer position="bottom-right" newestOnTop />
+        </PageDataProvider>
+      </SSRProvider>
+    </ThemeProvider>
   );
 }

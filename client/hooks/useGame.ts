@@ -57,7 +57,7 @@ export default function() {
         const height = canvas.height = canvas.clientHeight;
         ctx.clearRect(0, 0, width, height);
         
-        ctx.strokeStyle = "black";
+        ctx.strokeStyle = "white";
         ctx.lineWidth = 0.03;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";

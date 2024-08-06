@@ -305,7 +305,7 @@
       "warn",
       "after-props"
     ],
-    "react/jsx-closing-tag-location": "warn",
+    "react/jsx-closing-tag-location": "off",
     "react/jsx-curly-brace-presence": "warn",
     "react/jsx-curly-spacing": "warn",
     "react/jsx-equals-spacing": "warn",

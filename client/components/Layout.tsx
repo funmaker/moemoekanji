@@ -1,11 +1,15 @@
-import React from "react";
-import { keyframes, styled } from "@mui/material";
+import React, { useCallback, useEffect } from "react";
+import { css } from "@mui/styled-engine";
+import { useLocation } from "wouter";
+import { AppBar, ButtonProps, keyframes, styled, Tab, Tabs } from "@mui/material";
 import { transientOptions } from "../helpers/utils";
 import useMeasure from "../hooks/useMeasure";
+import Furigana from "./Furigana";
 
 const MOBILE_WIDTH = 800;
-const MIN_WIDTH = 350;
+const MIN_WIDTH = 800;
 const MIN_HEIGHT = 600;
+const REM = 16;
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -14,13 +18,42 @@ interface LayoutProps {
 export default function Layout({ children }: LayoutProps) {
   const { rect, ref } = useMeasure();
   const compact = rect ? rect.width < MOBILE_WIDTH : false;
-  const scale = rect ? Math.min(rect.width / MIN_WIDTH, rect.height / MIN_HEIGHT, 1.0) * 100 : 100;
+  const scale = rect ? Math.min(rect.width / MIN_WIDTH, rect.height / MIN_HEIGHT, 1.0) : 1.0;
+  const [location, navigate] = useLocation();
+  
+  const onNavigate = useCallback((ev: React.SyntheticEvent, location: string) => {
+    console.log(location);
+    ev.preventDefault();
+    navigate(location);
+  }, [navigate]);
+  
+  useEffect(() => {
+    document.documentElement.style.fontSize = `${REM * scale}px`;
+  }, [scale]);
   
   return (
     <StyledLayout $compact={compact}
-                  ref={ref}
-                  style={{ fontSize: scale < 100 ? `${scale}%` : undefined }}>
-      {children}
+                  ref={ref}>
+      <Sidebar color="secondary">
+        <Tabs orientation="vertical"
+              variant="scrollable"
+              textColor="inherit"
+              value={location}
+              onChange={onNavigate}>
+          <NavTab value="/">
+            <Furigana sub="moe moe kanji" serif weight={700}>萌[も]え 萌[も]え 漢[かん] 字[じ]</Furigana>
+          </NavTab>
+          <NavTab value="/kana">
+            <Furigana sub="kana" serif weight={700}>仮[か]名[な]</Furigana>
+          </NavTab>
+          <NavTab value="/kanji">
+            <Furigana sub="kanji" serif weight={700}>漢[かん]字[じ]</Furigana>
+          </NavTab>
+        </Tabs>
+      </Sidebar>
+      <PageWrap>
+        {children}
+      </PageWrap>
       <StyledBubbles>
         <StyledBubble />
         <StyledBubble />
@@ -37,15 +70,30 @@ export default function Layout({ children }: LayoutProps) {
   );
 }
 
+interface NavButtonProps extends ButtonProps {
+  value: string;
+}
+
+function NavTab({ value, children, ...rest }: NavButtonProps) {
+  return <StyledTab value={value}
+                    component="a"
+                    href={value}
+                    label={children}
+                    tabIndex={0}
+                    {...rest}
+                    onClick={preventDefault} />;
+}
+
+const preventDefault = (ev: React.SyntheticEvent) => ev.preventDefault();
+
 const StyledLayout = styled("div", transientOptions)<{ $compact: boolean }>`
   position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 100%;
   z-index: 0;
-  background: linear-gradient(to bottom right, #50a3a2 0%, #53e3a6 100%);
+  background: #2D2D2D;
   
   ${props => props.$compact} {
     // TODO: mobile
@@ -61,6 +109,22 @@ const StyledLayout = styled("div", transientOptions)<{ $compact: boolean }>`
   }
 `;
 
+const Sidebar = styled(AppBar)`
+  flex: 0;
+  height: 100vh;
+`;
+
+const StyledTab = styled(Tab)(({ theme }) => css`
+  font-size: 1.75rem;
+  border-bottom: ${theme.palette.divider} 1px solid;
+`) as typeof Tab;
+
+const PageWrap = styled("div")`
+  flex: 1 1 0;
+  min-height: 100vh;
+  padding-top: 2rem;
+`;
+
 const StyledBubbles = styled("div")`
   position: absolute;
   top: 0;
@@ -69,6 +133,7 @@ const StyledBubbles = styled("div")`
   height: 100%;
   z-index: -1;
   pointer-events: none;
+  overflow: hidden;
 `;
 
 const bubbleAnim = keyframes`

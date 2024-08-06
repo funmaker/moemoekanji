@@ -46,7 +46,7 @@ export default function Kanji({ char, addObject, ...rest }: KanjiProps) {
               ref={el => refs.current[id] = el}
               style={{
                 fill: "none",
-                stroke: "black",
+                stroke: "white",
                 strokeWidth: 3,
                 strokeLinecap: "round",
                 strokeLinejoin: "round",
