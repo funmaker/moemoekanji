@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Button, Container, Paper, styled } from '@mui/material';
+import { Button, Container, Divider, Paper, styled } from '@mui/material';
 import kanjivg from "../components/kanji/kanjivg";
 import Kanji from '../components/kanji/Kanji';
 import useGame from "../hooks/useGame";
@@ -11,12 +11,11 @@ export default function KanjiPage() {
   return (
     <Container maxWidth="md">
       <StyledPaper>
-        <StyledDiv>
+        <ButtonsWrap>
           {Object.keys(kanjivg).map(kanji => <KanjiButton key={kanji} kanji={kanji} onSelect={setSelectedKanji} />)}
-        </StyledDiv>
-        <center>
-          {selectedKanji && <Kanji char={selectedKanji} addObject={addObject} />}
-        </center>
+        </ButtonsWrap>
+        <Divider flexItem />
+        {selectedKanji && <Kanji char={selectedKanji} addObject={addObject} />}
         <Game ref={canvasRef} />
       </StyledPaper>
     </Container>
@@ -32,28 +31,32 @@ function KanjiButton({ kanji, onSelect }: KanjiButtonProps) {
   const onClick = useCallback(() => onSelect(kanji), [kanji, onSelect]);
   
   return (
-    <Button key={kanji} variant="text" onClick={onClick}>
+    <StyledKanjiButton key={kanji} variant="text" onClick={onClick}>
       {kanji}
-    </Button>
+    </StyledKanjiButton>
   );
 }
 
-const StyledDiv = styled("div")`
-    display: flex;
-    flex-wrap: wrap;
-    max-height: 8em;
-    max-width: 40em;
-    overflow: auto;
-    & > * {
-      padding: 0.125em 0.25em !important;
-      min-width: 2.5em !important;
-      margin: 0.25em 0.25em;
-      background: #aaa;
-    }
+const ButtonsWrap = styled("div")`
+  display: flex;
+  flex-wrap: wrap;
+  max-height: 8em;
+  overflow-y: auto;
+  margin: -0.5rem -0.5rem 0;
+  padding: 0.5rem;
 `;
 
 const StyledPaper = styled(Paper)`
-    padding: 0.5em;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+`;
+
+const StyledKanjiButton = styled(Button)`
+  padding: 0.125em 0.25em;
+  min-width: 2.5em;
+  margin: 0.25em 0.25em;
 `;
 
 const Game = styled("canvas")`

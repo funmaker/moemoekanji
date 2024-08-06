@@ -12,7 +12,12 @@ router.use((req, res, next) => {
 
 // Pages go here
 
-router.get<never, IndexPageResponse>('/', async (req, res) => {
+router.get<never, Empty, never>([
+  "/kanji",
+  "/kana",
+], (req, res) => res.react({}));
+
+router.get<never, IndexPageResponse, never>('/', async (req, res) => {
   const initialData = {
     kek: `Welcome to Boilerplate 3.0 on ${os.hostname()}!`,
   };
