@@ -57,7 +57,6 @@ export default function Kanji({ char, addObject, ...rest }: KanjiProps) {
 }
 
 function findStrokes(stroke: Stroke): StrokeSingle[] {
-  console.log(stroke);
   if("path" in stroke) return [stroke];
   else return stroke.childs.flatMap(child => findStrokes(child));
 }

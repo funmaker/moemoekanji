@@ -42,8 +42,11 @@ export default function() {
       await rapier.init();
       if(exit) return;
       
-      const world = worldRef.current = new rapier.World({ x: 0, y: -10.0 });
+      const world = worldRef.current = new rapier.World({ x: 0, y: -2.0 });
       world.createCollider(rapier.ColliderDesc.halfspace({ x: 0, y: 1 }));
+      
+      let lastTop = window.screenTop;
+      let lastLeft = window.screenLeft;
       
       function step() {
         animId = requestAnimationFrame(step);
@@ -52,6 +55,11 @@ export default function() {
         const canvas = canvasRef.current;
         const ctx = canvas?.getContext("2d");
         if(!canvas || !ctx) return;
+        
+        const velX = lastLeft - window.screenLeft;
+        const velY = lastTop - window.screenTop;
+        lastLeft = window.screenLeft;
+        lastTop = window.screenTop;
         
         const width = canvas.width = canvas.clientWidth;
         const height = canvas.height = canvas.clientHeight;
@@ -63,6 +71,11 @@ export default function() {
         ctx.lineJoin = "round";
         
         for(const rb of world.bodies.getAll()) {
+          if(velX || velY) {
+            const mass = rb.mass();
+            rb.applyImpulse({ x: -velX * mass / 200, y: -velY * mass / 200 }, true);
+          }
+          
           const { x, y } = rb.translation();
           const angle = rb.rotation();
           ctx.resetTransform();
