@@ -1,34 +1,70 @@
 import React, { useMemo } from "react";
 import { css } from "@mui/styled-engine";
-import { styled } from "@mui/material";
+import { styled, Theme } from "@mui/material";
 import { transientOptions } from "../helpers/utils";
 
-interface FuriganaProps extends React.ComponentProps<"ruby"> {
+export interface FuriganaProps extends Omit<RubyProps, "children"> {
   children: string;
-  sub?: string;
-  serif?: boolean;
-  weight?: number;
 }
 
-export default function Furigana({ children, sub, serif, weight, ...rest }: FuriganaProps) {
+export default function Furigana({ children, ...rest }: FuriganaProps) {
   const parts = useMemo(() => parseFurigana(children), [children]);
-  const content = parts.map(({ base, ruby }, id) => <Part key={id} base={base} ruby={ruby} />);
   
   return (
-    <Ruby $under={!!sub} $serif={serif} $weight={weight} {...rest}>
-      {content}
-      {sub && <>
-        <Rp $serif={false}>[</Rp>
-        <Rt $serif={false}>{sub}</Rt>
-        <Rp $serif={false}>]</Rp>
-      </>}
+    <Ruby {...rest}>
+      {parts.map(({ base, ruby }, id) =>
+        <Ruby key={id} over={ruby}>{base}</Ruby>,
+      )}
     </Ruby>
   );
 }
 
-function Part({ base, ruby }: TextPart) {
-  if(ruby) return <Ruby>{base}<Rp>(</Rp><Rt>{ruby}</Rt><Rp>)</Rp></Ruby>;
-  else return base;
+export interface RubyProps {
+  over?: React.ReactNode;
+  under?: React.ReactNode;
+  serif?: boolean;
+  weight?: number;
+  children: React.ReactNode;
+}
+
+export function Ruby({ over, under, serif, weight, children }: RubyProps) {
+  if(over && under) {
+    return (
+      <StyledRuby $under $serif={serif} $weight={weight}>
+        <StyledRuby>
+          {children}
+          <Rp>(</Rp>
+          <Rt>{over}</Rt>
+          <Rp>)</Rp>
+        </StyledRuby>
+        <Rp>[</Rp>
+        <Rt>{under}</Rt>
+        <Rp>]</Rp>
+      </StyledRuby>
+    );
+  } else if(over) {
+    return (
+      <StyledRuby $serif={serif} $weight={weight}>
+        {children}
+        <Rp>(</Rp>
+        <Rt>{over}</Rt>
+        <Rp>)</Rp>
+      </StyledRuby>
+    );
+  } else if(under) {
+    return (
+      <StyledRuby $under $serif={serif} $weight={weight}>
+        {children}
+        <Rp>[</Rp>
+        <Rt>{under}</Rt>
+        <Rp>]</Rp>
+      </StyledRuby>
+    );
+  } else if(serif !== undefined) {
+    return <Span $serif={serif} $weight={weight}>{children}</Span>;
+  } else {
+    return children;
+  }
 }
 
 interface TextPart {
@@ -59,22 +95,25 @@ function parseFurigana(text: string): TextPart[] {
   return parts;
 }
 
-const Ruby = styled("ruby", transientOptions)<{ $under?: boolean; $serif?: boolean; $weight?: number }>(({ theme, $under, $serif, $weight }) => css`
+const baseStyle = (theme: Theme, serif?: boolean, weight?: number) => css`
+  ${weight && css`font-weight: ${weight}`};
+  ${serif === true && css`font-family: ${theme.typography.fontFamilySerif}`};
+  ${serif === false && css`font-family: ${theme.typography.fontFamily}`};
+`;
+
+const StyledRuby = styled("ruby", transientOptions)<{ $under?: boolean; $serif?: boolean; $weight?: number }>(({ theme, $under, $serif, $weight }) => css`
   ruby-position: ${$under ? "under" : "over"};
   ruby-align: center;
-  ${$weight && css`font-weight: ${$weight}`};
-  ${$serif === true && css`font-family: ${theme.typography.fontFamilySerif}`};
-  ${$serif === false && css`font-family: ${theme.typography.fontFamily}`};
+  
+  ${baseStyle(theme, $serif, $weight)}
 `);
 
-const Rp = styled("rp", transientOptions)<{ $serif?: boolean }>(({ theme, $serif }) => css`
-  ${$serif === true && css`font-family: ${theme.typography.fontFamilySerif}`};
-  ${$serif === false && css`font-family: ${theme.typography.fontFamily}`};
-`);
+const Span = styled("span", transientOptions)<{ $serif?: boolean; $weight?: number }>(({ theme, $serif, $weight }) => baseStyle(theme, $serif, $weight));
 
-const Rt = styled("rt", transientOptions)<{ $serif?: boolean }>(({ theme, $serif }) => css`
+export const Rp = styled("rp", transientOptions)<{ $serif?: boolean; $weight?: number }>(({ theme, $serif, $weight }) => baseStyle(theme, $serif, $weight));
+
+export const Rt = styled("rt", transientOptions)<{ $serif?: boolean; $weight?: number }>(({ theme, $serif, $weight }) => css`
   margin: -0.33em 0;
   
-  ${$serif === true && css`font-family: ${theme.typography.fontFamilySerif}`};
-  ${$serif === false && css`font-family: ${theme.typography.fontFamily}`};
+  ${baseStyle(theme, $serif, $weight)}
 `);

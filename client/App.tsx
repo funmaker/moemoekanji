@@ -8,9 +8,9 @@ import IndexPage from "./routes/IndexPage";
 import NotFoundPage from "./routes/NotFoundPage";
 import Layout from "./components/Layout";
 import theme from "./theme";
-import "./globals.css";
-import KanaPage from "./routes/KanaPage";
+import KanaPage from "./routes/kana/KanaPage";
 import KanjiPage from "./routes/KanjiPage";
+import "./globals.css";
 
 interface AppProps {
   initialData: any;

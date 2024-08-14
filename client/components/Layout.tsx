@@ -34,20 +34,20 @@ export default function Layout({ children }: LayoutProps) {
   return (
     <StyledLayout $compact={compact}
                   ref={ref}>
-      <Sidebar color="secondary">
+      <Sidebar color="secondary" position="sticky">
         <Tabs orientation="vertical"
               variant="scrollable"
               textColor="inherit"
               value={location}
               onChange={onNavigate}>
           <NavTab value="/">
-            <Furigana sub="moe moe kanji" serif weight={700}>萌[も]え 萌[も]え 漢[かん] 字[じ]</Furigana>
+            <Furigana under="moe moe kanji" serif weight={700}>萌[も]え 萌[も]え 漢[かん] 字[じ]</Furigana>
           </NavTab>
           <NavTab value="/kana">
-            <Furigana sub="kana" serif weight={700}>仮[か]名[な]</Furigana>
+            <Furigana under="kana" serif weight={700}>仮[か]名[な]</Furigana>
           </NavTab>
           <NavTab value="/kanji">
-            <Furigana sub="kanji" serif weight={700}>漢[かん]字[じ]</Furigana>
+            <Furigana under="kanji" serif weight={700}>漢[かん]字[じ]</Furigana>
           </NavTab>
         </Tabs>
       </Sidebar>
@@ -89,7 +89,7 @@ const preventDefault = (ev: React.SyntheticEvent) => ev.preventDefault();
 const StyledLayout = styled("div", transientOptions)<{ $compact: boolean }>`
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: start;
   justify-content: center;
   min-height: 100%;
   z-index: 0;
@@ -98,25 +98,25 @@ const StyledLayout = styled("div", transientOptions)<{ $compact: boolean }>`
   ${props => props.$compact} {
     // TODO: mobile
   }
-  
-  > header {
-    position: sticky;
-    top: 0;
-  }
-  
-  > header + div {
-    flex: 1 0 auto;
-  }
+`;
+
+const sidebarAnim = keyframes`
+  0%   { filter: hue-rotate(0); }
+  100% { filter: hue-rotate(360deg); }
 `;
 
 const Sidebar = styled(AppBar)`
-  flex: 0;
+  flex: 0 0 13rem;
+  width: 13rem;
   height: 100vh;
+  background-image: url("/static/images/pattern-footer.png");
+  animation: ${sidebarAnim} 60s infinite linear;
 `;
 
 const StyledTab = styled(Tab)(({ theme }) => css`
   font-size: 1.75rem;
   border-bottom: ${theme.palette.divider} 1px solid;
+  padding: 1rem 0;
 `) as typeof Tab;
 
 const PageWrap = styled("div")`

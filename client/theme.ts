@@ -9,7 +9,7 @@ const theme = createTheme({
       main: '#1b94d1',
     },
     secondary: {
-      main: '#2a2b3a',
+      main: '#cacaca',
     },
     background: {
       default: '#2D2D2D',
@@ -27,6 +27,7 @@ const theme = createTheme({
     fontFamily: '"Noto Sans JP", sans-serif',
     fontFamilySerif: '"Noto Serif JP", sans-serif',
     fontSize: 16,
+    htmlFontSize: 16,
     h1: {
       fontSize: 40,
     },
@@ -44,6 +45,9 @@ const theme = createTheme({
     },
     h6: {
       fontSize: 18,
+    },
+    body1: {
+      fontSize: "1rem",
     },
   },
 });
