@@ -158,7 +158,7 @@ const StyledKanaCell = styled("td", transientOptions)<{
   `};
   
   ${$score !== undefined && css`
-    color: hsl(${$score * 100},100%,33%);
+    color: hsl(${$score * 100},100%,45%);
   `};
   
   ${$perfect && css`

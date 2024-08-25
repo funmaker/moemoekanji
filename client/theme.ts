@@ -49,6 +49,10 @@ const theme = createTheme({
     body1: {
       fontSize: "1rem",
     },
+    body2: {
+      fontSize: 14,
+      opacity: 0.75,
+    },
   },
 });
 

@@ -1,9 +1,11 @@
-import React, { useCallback } from 'react';
-import { Accordion, AccordionDetails, AccordionSummary, Checkbox, CheckboxProps, Container, FormControlLabel, styled, TextField, Typography } from '@mui/material';
-import Grid from '@mui/material/Unstable_Grid2';
+import React, { useCallback, useMemo, useState } from 'react';
+import { Accordion, AccordionDetails, AccordionSummary, Button, Checkbox, CheckboxProps, Container, Divider, FormControlLabel, InputLabel, Slider, SliderProps, styled, TextField, Typography } from '@mui/material';
 import { css } from "@mui/styled-engine";
+import Grid from '@mui/material/Unstable_Grid2';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { transientOptions } from "../../helpers/utils";
+import useOpen from "../../hooks/useOpen";
+import ConfirmDialog from "../../components/ConfirmDialog";
 import useKanaGame, { KanaGameSetOptions, KanaGameOptions } from "./useKanaGame";
 import KanaTables from "./KanaTable";
 
@@ -23,11 +25,13 @@ export interface Kana {
 export default function KanaPage() {
   const {
     answer, setAnswer,
-    results, submit,
+    results, submit, resetProgress,
     firstTime, failed,
     nextKana, validKana,
     options, setOptions,
   } = useKanaGame();
+  
+  const { open: resetOpen, onOpen: onResetOpen, onClose: onResetClose } = useOpen();
   
   const onAnswerChange = useCallback((ev: React.ChangeEvent<HTMLInputElement>) => setAnswer(ev.target.value), [setAnswer]);
   
@@ -51,29 +55,30 @@ export default function KanaPage() {
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>Settings</AccordionSummary>
         <AccordionDetails>
           <Grid container spacing={1} columns={{ xs: 1, md: 2, lg: 3 }}>
-            <SettingsToggle active={options.hiragana} flag="hiragana" setOptions={setOptions}>
-              Hiragana (あ, か, さ, た...)
-            </SettingsToggle>
-            <SettingsToggle active={options.katakana} flag="katakana" setOptions={setOptions}>
-              Katakana (ア, カ, サ, タ...)
-            </SettingsToggle>
-            <SettingsToggle active={options.dakuten} flag="dakuten" setOptions={setOptions}>
-              (Han)dakuten (が, ざ, だ, ぱ...)
-            </SettingsToggle>
-            <SettingsToggle active={options.youon} flag="youon" setOptions={setOptions}>
-              Youon (きゃ, しゃ, ちゃ...)
-            </SettingsToggle>
-            <SettingsToggle active={options.extended} flag="extended" setOptions={setOptions}>
-              Extended (ヴ, チェ, フィェ...) *
-            </SettingsToggle>
-            <SettingsToggle active={options.obsolete} flag="obsolete" setOptions={setOptions}>
-              Obsolete (𛀁, ゐ, ゑ...) *
-            </SettingsToggle>
-            <SettingsToggle active={options.enterToEnter} flag="enterToEnter" setOptions={setOptions} xs={3}>
-              Wait for Enter key
-            </SettingsToggle>
+            <OptionsToggle value={options.hiragana} flag="hiragana" setOptions={setOptions} label="Hiragana (あ, か, さ, た...)" />
+            <OptionsToggle value={options.katakana} flag="katakana" setOptions={setOptions} label="Katakana (ア, カ, サ, タ...)" />
+            <OptionsToggle value={options.dakuten} flag="dakuten" setOptions={setOptions} label="(Han)dakuten (が, ざ, だ, ぱ...)" />
+            <OptionsToggle value={options.youon} flag="youon" setOptions={setOptions} label="Youon (きゃ, しゃ, ちゃ...)" />
+            <OptionsToggle value={options.extended} flag="extended" setOptions={setOptions} label="Extended (ヴ, チェ, フィェ...) *" />
+            <OptionsToggle value={options.obsolete} flag="obsolete" setOptions={setOptions} label="Obsolete (𛀁, ゐ, ゑ...) *" />
+            <OptionsToggle value={options.enterToEnter} flag="enterToEnter" setOptions={setOptions} label="Wait for Enter" />
           </Grid>
-          <Note variant="subtitle2">* You probably don&apos;t want these</Note>
+          <Note variant="body2">* You probably don&apos;t want these</Note>
+          <PaddedDivider />
+          <OptionsSlider flag="refreshChance" setOptions={setOptions}
+                         label="Randomness" leftLabel="Less random revisions" rightLabel="More random revisions"
+                         value={options.refreshChance} min={0} max={1} step={0.01} />
+          <OptionsSlider flag="difficulty" setOptions={setOptions}
+                         label="Difficulty" leftLabel="More repetitions" rightLabel="More new characters"
+                         value={options.difficulty} min={0.1} max={10} step={0.02} log />
+          <OptionsSlider flag="historyLen" setOptions={setOptions}
+                         label="History Length" leftLabel="Faster completion" rightLabel="More repetitions"
+                         value={options.historyLen} min={1} max={30} step={1} valueLabelDisplay="auto" />
+          <PaddedDivider />
+          <Button variant="text" color="error" onClick={onResetOpen}>Reset Progress</Button>
+          <ConfirmDialog header="Reset Progress?"
+                         content="Are you sure you want to reset your progress?"
+                         open={resetOpen} onClose={onResetClose} onConfirm={resetProgress} />
         </AccordionDetails>
       </Accordion>
       
@@ -95,24 +100,74 @@ export default function KanaPage() {
   );
 }
 
-interface SettingsTableProps extends CheckboxProps {
-  children: React.ReactNode;
-  active: boolean;
+interface OptionsToggleProps extends CheckboxProps {
+  label: React.ReactNode;
+  value: boolean;
   flag: keyof KanaGameOptions;
   setOptions: KanaGameSetOptions;
   xs?: number;
 }
 
-function SettingsToggle({ children, active, flag, setOptions, xs, ...rest }: SettingsTableProps) {
+function OptionsToggle({ label, value, flag, setOptions, xs, ...rest }: OptionsToggleProps) {
   const onToggle = useCallback(() => setOptions(flag, x => !x), [flag, setOptions]);
   
   return (
     <Grid xs={xs ?? 1}>
-      <FormControlLabel control={<Checkbox checked={active}
+      <FormControlLabel label={label}
+                        control={<Checkbox checked={value}
                                            onChange={onToggle}
-                                           {...rest} />}
-                        label={children} />
+                                           {...rest} />} />
     </Grid>
+  );
+}
+
+interface OptionsSliderProps extends SliderProps {
+  flag: keyof KanaGameOptions;
+  setOptions: KanaGameSetOptions;
+  label: React.ReactNode;
+  leftLabel?: React.ReactNode;
+  rightLabel?: React.ReactNode;
+  value: number;
+  min: number;
+  max: number;
+  log?: boolean;
+}
+
+function OptionsSlider({ flag, setOptions, label, leftLabel, rightLabel, value, min, max, log, ...rest }: OptionsSliderProps) {
+  const [override, setOverride] = useState<null | number>(null);
+  
+  const onChangeCommitted = useCallback((ev: Event | React.SyntheticEvent, value: number | number[]) => {
+    if(typeof value !== "number") value = value[0];
+    if(log) value = Math.exp(value);
+    setOptions(flag, value);
+    setOverride(null);
+  }, [flag, log, setOptions]);
+  
+  const onChange = useCallback((ev: Event | React.SyntheticEvent, value: number | number[]) => {
+    if(typeof value !== "number") value = value[0];
+    setOverride(value);
+  }, []);
+  
+  if(log) {
+    min = Math.log(min);
+    max = Math.log(max);
+    value = Math.log(value);
+  }
+  
+  return (
+    <SliderWrap>
+      {label}
+      <Slider onChange={onChange}
+              onChangeCommitted={onChangeCommitted}
+              min={min}
+              max={max}
+              value={override ?? value}
+              {...rest} />
+      <SliderLabels>
+        <Typography variant="body2">{leftLabel}</Typography>
+        <Typography variant="body2">{rightLabel}</Typography>
+      </SliderLabels>
+    </SliderWrap>
   );
 }
 
@@ -147,5 +202,18 @@ const KanaChar = styled("div")`
 
 const Note = styled(Typography)`
   margin-top: 1em;
-  font-style: italic;
+`;
+
+const PaddedDivider = styled(Divider)`
+  margin: 1rem 0;
+`;
+
+const SliderWrap = styled("div")`
+  margin: 1rem 0;
+`;
+
+const SliderLabels = styled("div")`
+  display: flex;
+  justify-content: space-between;
+  margin-top: -0.5rem;
 `;

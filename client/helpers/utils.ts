@@ -31,3 +31,7 @@ type TransientProps = `$${string}`;
 export const transientOptions: FilteringStyledOptions<any, TransientProps> = {
   shouldForwardProp: (propName: string): propName is TransientProps => !propName.startsWith('$'),
 };
+
+export function mapObject<T extends Record<string, any>>(obj: T, map: (value: T[keyof T], key: keyof T) => T[keyof T]): T {
+  return Object.fromEntries(Object.entries(obj).map(([key, value]) => [key, map(value, key)])) as T;
+}
