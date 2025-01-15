@@ -1,10 +1,10 @@
 {
-	"name": "boilerplate",
-	"description": "Boilerplate: Typescript, Webpack, Isomorphic React, Sass, Handlebars, Material UI",
-	"version": "3.0.0",
+	"name": "moemoekanji",
+	"description": "Moe Moe Kanji",
+	"version": "1.0.0",
 	"main": "server.ts",
 	"author": "Fun Maker",
-	"repository": "https://github.com/funmaker/webapp-boilerplate",
+	"repository": "https://github.com/sebimoe/moe-moe-kanji",
 	"engines": {
 		"node": ">=14.0.0",
 		"npm": ">=7.0.0"
