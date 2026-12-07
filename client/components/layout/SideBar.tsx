@@ -1,9 +1,11 @@
 import React, { useCallback } from "react";
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
+import GitHubIcon from '@mui/icons-material/GitHub';
 import { useLocation } from "wouter";
 import { css, styled, useColorScheme, Tabs, AppBarProps, ButtonProps, AppBar, keyframes, Tab, ButtonBase, Theme, svgIconClasses } from "@mui/material";
 import Furigana from "../Furigana";
+import Link from "../Link";
 
 interface SidebarProps extends AppBarProps {
   children?: React.ReactNode;
@@ -48,6 +50,11 @@ export default function SideBar({ children, ...rest }: SidebarProps) {
       </Tabs>
       
       <Spacer />
+      
+      <ButtonTab key="modeSwitch" component={Link} to="https://github.com/funmaker/moe-moe-kanji" external>
+        <GitHubIcon fontSize="small" />
+        <Furigana under="ギットハブ" serif weight={700}>GitHub</Furigana>
+      </ButtonTab>
       
       {mode === "dark"
         ? (
@@ -103,19 +110,24 @@ const tabTextStyles = (theme: Theme) => css`
   &:not(:last-child) {
     border-bottom: ${theme.palette.divider} 1px solid;
   }
-  
-  .${svgIconClasses.root} {
-    margin-right: 1rem;
-  }
 `;
 
 const StyledTab = styled(Tab)(({ theme }) => tabTextStyles(theme)) as typeof Tab;
-
-const ButtonTab = styled(ButtonBase)(({ theme }) => tabTextStyles(theme));
+const ButtonTab = styled(ButtonBase)(({ theme }) => css`
+  ${tabTextStyles(theme)}
+  
+  display: flex;
+  padding-left: 3rem;
+  font-size: 1.5rem;
+  
+  .${svgIconClasses.root} {
+    position: absolute;
+    left: 1rem;
+  }
+`) as typeof ButtonBase;
 
 const Spacer = styled("div")(({ theme }) => css`
   flex: 1;
-  min-height: 2rem;
   
   &:not(:last-child) {
     border-bottom: ${theme.palette.divider} 1px solid;
