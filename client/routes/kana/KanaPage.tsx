@@ -1,7 +1,7 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { Accordion, AccordionDetails, AccordionSummary, Button, Checkbox, CheckboxProps, Container, Divider, FormControlLabel, InputLabel, Slider, SliderProps, styled, TextField, Typography } from '@mui/material';
+import React, { useCallback, useState } from 'react';
+import { Accordion, AccordionDetails, AccordionSummary, Button, Checkbox, CheckboxProps, Container, Divider, FormControlLabel, Slider, SliderProps, styled, TextField, Typography } from '@mui/material';
+import Grid from '@mui/material/Grid';
 import { css } from "@mui/styled-engine";
-import Grid from '@mui/material/Unstable_Grid2';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { transientOptions } from "../../helpers/utils";
 import useOpen from "../../hooks/useOpen";
@@ -112,7 +112,7 @@ function OptionsToggle({ label, value, flag, setOptions, xs, ...rest }: OptionsT
   const onToggle = useCallback(() => setOptions(flag, x => !x), [flag, setOptions]);
   
   return (
-    <Grid xs={xs ?? 1}>
+    <Grid size={xs ?? 1}>
       <FormControlLabel label={label}
                         control={<Checkbox checked={value}
                                            onChange={onToggle}

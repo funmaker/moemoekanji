@@ -1,78 +1,115 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-import { createTheme } from "@mui/material";
-import * as React from "react";
+import { backdropClasses, ColorSystemOptions, createTheme } from "@mui/material";
+
+export const parseColorScheme = (value: string | null | undefined) => value === "light" ? "light" : "dark";
+
+const palette = (mode: "light" | "dark"): ColorSystemOptions["palette"] => ({
+  primary: { main: '#1b94d1' },
+  secondary: mode === "light"
+    ? { main: '#000000' }
+    : { main: '#ffffff' },
+});
 
 const theme = createTheme({
-  palette: {
-    mode: 'dark',
-    primary: {
-      main: '#1b94d1',
-    },
-    secondary: {
-      main: '#cacaca',
-    },
-    background: {
-      default: '#2D2D2D',
-      paper: '#353535',
-    },
+  colorSchemes: {
+    light: { palette: palette("light") },
+    dark: { palette: palette("dark") },
+  },
+  shape: {
+    borderRadius: 8,
   },
   components: {
-    MuiContainer: {
-      defaultProps: {
-        maxWidth: "xl",
+    MuiCssBaseline: {
+      styleOverrides: ({ palette }) => ({
+        a: {
+          color: palette.primary.main,
+        },
+      }),
+    },
+    MuiPaper: {
+      variants: [
+        {
+          props: { variant: "acrylic" },
+          style: ({ theme }) => ({
+            backgroundColor: '#f8f9fe70',
+            backdropFilter: 'blur(30px)',
+            border: `1px solid ${theme.palette.divider}`,
+          }),
+        },
+      ],
+    },
+    MuiDialog: {
+      styleOverrides: {
+        root: {
+          [`& .${backdropClasses.root}`]: {
+            backdropFilter: 'blur(10px)',
+          },
+        },
       },
+    },
+    MuiDialogTitle: {
+      defaultProps: { variant: 'h4' },
+      styleOverrides: {
+        root: ({ theme }) => ({
+          padding: '1.5rem',
+          borderBottom: `1px solid ${theme.palette.divider}`,
+        }),
+      },
+    },
+    MuiDialogActions: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          padding: '1.5rem',
+          borderTop: `1px solid ${theme.palette.divider}`,
+        }),
+      },
+    },
+    MuiDialogContent: {
+      styleOverrides: {
+        root: {
+          padding: '1.5rem !important',
+        },
+      },
+    },
+    MuiContainer: {
+      defaultProps: { maxWidth: "xl" },
     },
   },
   typography: {
     fontFamily: '"Noto Sans JP", sans-serif',
     fontFamilySerif: '"Noto Serif JP", sans-serif',
     fontSize: 16,
-    htmlFontSize: 16,
-    h1: {
-      fontSize: 40,
-    },
-    h2: {
-      fontSize: 36,
-    },
-    h3: {
-      fontSize: 32,
-    },
-    h4: {
-      fontSize: 24,
-    },
-    h5: {
-      fontSize: 20,
-    },
-    h6: {
-      fontSize: 18,
-    },
-    body1: {
-      fontSize: "1rem",
-    },
-    body2: {
-      fontSize: 14,
-      opacity: 0.75,
-    },
+    h1: { fontSize: 40, fontWeight: 700 },
+    h2: { fontSize: 36, fontWeight: 700 },
+    h3: { fontSize: 32, fontWeight: 700 },
+    h4: { fontSize: 24, fontWeight: 700 },
+    h5: { fontSize: 20, fontWeight: 700 },
+    h6: { fontSize: 18, fontWeight: 600 },
+    subtitle1: { fontSize: 16, fontWeight: 200 },
+    body1: { fontSize: 16 },
+    body2: { fontSize: 12, lineHeight: 1.5 },
+    button: { fontWeight: 700, textTransform: 'none' },
   },
 });
 
 export default theme;
 
 declare module '@mui/material/styles' {
-  interface Theme {}
+  // interface Palette {}
+  // interface PaletteOptions {}
   
-  interface ThemeOptions {}
+  interface TypographyVariants {
+    fontFamilySerif: React.CSSProperties['fontFamily'];
+  }
   
-  interface TypeBackground {}
-  
-  interface Palette {}
-  
-  interface PaletteOptions {}
+  interface TypographyVariantsOptions {
+    fontFamilySerif?: React.CSSProperties['fontFamily'];
+  }
 }
 
-declare module '@mui/material/styles/createTypography' {
-  interface FontStyle {
-    fontFamilySerif: React.CSSProperties['fontFamily'];
+declare module '@mui/material/Paper' {
+  interface PaperPropsVariantOverrides {
+    acrylic: true;
   }
 }
 

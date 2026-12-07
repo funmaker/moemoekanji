@@ -1,32 +1,34 @@
 import React, { useCallback } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogProps, DialogTitle } from "@mui/material";
+import { Button, ButtonProps, Dialog, DialogActions, DialogContent, DialogProps, DialogTitle } from "@mui/material";
+import AsyncButton from "./AsyncButton";
+import DialogCloseButton from "./DialogCloseButton";
 
-export interface ConfirmDialogProps extends Omit<DialogProps, "onClose" | "children" | "content"> {
+interface ConfirmDialogProps extends Omit<DialogProps, "children" | "content" | "onClose"> {
+  onClose?: () => void;
+  onConfirm?: () => Promise<void> | void;
+  confirmText?: React.ReactNode;
+  confirmColor?: ButtonProps["color"];
   header?: React.ReactNode;
   content?: React.ReactNode;
-  onClose?: () => void;
-  onConfirm?: () => void;
-  closeOnConfirm?: boolean;
 }
 
-export default function ConfirmDialog({ header, content, onConfirm, onClose, closeOnConfirm = true, ...rest }: ConfirmDialogProps) {
-  const onConfirmClick = useCallback(() => {
-    if(onConfirm) onConfirm();
-    if(onClose && closeOnConfirm) onClose();
-  }, [closeOnConfirm, onClose, onConfirm]);
+export default function ConfirmDialog({ onClose, onConfirm, confirmText = "Confirm", confirmColor = "primary", header, content, ...rest }: ConfirmDialogProps) {
+  const onConfirmClick = useCallback(async () => {
+    await onConfirm?.();
+    onClose?.();
+  }, [onClose, onConfirm]);
   
   return (
-    <Dialog {...rest} onClose={onClose} PaperProps={{ elevation: 6 }}>
-      <DialogTitle>{header}</DialogTitle>
-      <DialogContent>
-        <DialogContentText>
-          {content}
-        </DialogContentText>
-      </DialogContent>
+    <Dialog {...rest} onClose={onClose}>
+      <DialogTitle>
+        {header}
+        <DialogCloseButton onClick={onClose} />
+      </DialogTitle>
+      <DialogContent>{content}</DialogContent>
       <DialogActions>
-        <Button onClick={onClose} color="secondary">Cancel</Button>
-        <Button onClick={onConfirmClick} color="primary" autoFocus>Confirm</Button>
+        <Button color="secondary" onClick={onClose}>Cancel</Button>
+        <AsyncButton variant="contained" color={confirmColor} onClick={onConfirmClick}>{confirmText}</AsyncButton>
       </DialogActions>
     </Dialog>
-  )
+  );
 }

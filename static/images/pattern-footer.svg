@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+        <path id="band" d="M0-28A60 60 0 0 1 51.96152 2m6.9282 0a60 60 0 0 1 51.96153-30M0 36a60 60 0 0 1 51.96152 30M3.46447 34A60 60 0 0 1 55.426 4a60 60 0 0 1 51.96152 30m-48.4978 32a60 60 0 0 1 51.96153-30" />
+        <mask id="band-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="110.851" height="64">
+            <rect width="110.851" height="64" fill="#fff" />
+            <use href="#band" style="fill:none;stroke:#000;stroke-width:8;" />
+        </mask>
+        <pattern id="bg" patternUnits="userSpaceOnUse" width="110.851" height="64">
+            <rect width="100%" height="100%" style="opacity:.1;fill:#1b94d1;stroke:none;" />
+            <g mask="url(#band-cutout)">
+                <path style="opacity:.05;fill:none;stroke:#1b94d1;stroke-width:2;" d="M.00034 51a45 45 0 0 1 36.86184 19.18906m37.12732 0A45 45 0 0 1 110.85134 51M18.56416 38.18906A45 45 0 0 1 55.426 19a45 45 0 0 1 36.86184 19.18906M.00034-13A45 45 0 0 1 36.86218 6.18906m37.12732 0A45 45 0 0 1 110.85134-13" />
+                <path style="opacity:.10;fill:none;stroke:#1b94d1;stroke-width:2;" d="M32.44467 44.71637A30 30 0 0 1 55.426 34a30 30 0 0 1 22.98133 10.71637M.00034 2a30 30 0 0 1 22.98134 10.71637m64.88833 0A30 30 0 0 1 110.85134 2" />
+                <path style="opacity:.20;fill:none;stroke:#1b94d1;stroke-width:2;" d="M44.8194 53.3934a15 15 0 0 1 21.2132 0M.00034 17a15 15 0 0 1 10.6066 4.3934m89.6378 0A15 15 0 0 1 110.85134 17" />
+            </g>
+            <use href="#band" style="opacity:.1;fill:none;stroke:#888888;stroke-width:8;" />
+        </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#bg)" />
+</svg>

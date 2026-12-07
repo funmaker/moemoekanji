@@ -1,8 +1,8 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import useLocalStorage from "../../hooks/useLocalStorage";
 import kanaList from "../../helpers/kana.json";
-import { Kana } from "./KanaPage";
 import { mapObject } from "../../helpers/utils";
+import { Kana } from "./KanaPage";
 
 export const TIME_LIMIT = 5000;
 export const HISTORY_MAX_LEN = 100;
@@ -96,14 +96,15 @@ export default function useKanaGame() {
   })), [setGameSave]);
   
   const [failed, setFailed] = useState(false);
-  const [lastSolve, setLastSolve] = useState(Date.now());
+  const [lastSolve, setLastSolve] = useState<number | null>(null);
+  const [answer, setAnswerRaw] = useState("");
   
   const validKana = useMemo(() => filterKana(options), [options]);
   const nextKana = useMemo(() => findNext(results, validKana, options, round), [options, results, round, validKana]);
   const firstTime = !!nextKana && !results[nextKana.char];
   
   const solve = useCallback(() => {
-    if(!nextKana) return;
+    if(!nextKana || !lastSolve) return;
     
     setGameSave(save => ({
       ...save,
@@ -127,9 +128,8 @@ export default function useKanaGame() {
     setGameSave(save => ({ ...save, round: round + 1 }));
     setAnswerRaw("");
     setLastSolve(Date.now());
-  }, [failed, lastSolve, nextKana, round, setGameSave]);
+  }, [failed, lastSolve, nextKana, options.historyLen, round, setGameSave]);
   
-  const [answer, setAnswerRaw] = useState("");
   const setAnswer = useCallback((answer: string) => {
     setAnswerRaw(answer);
     
@@ -157,9 +157,12 @@ export default function useKanaGame() {
     results: {},
   })), [setGameSave]);
   
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setLastSolve(Date.now()), []);
+  
   return useMemo<KanaGame>(
     () => ({ options, setOptions, answer, setAnswer, submit, nextKana, validKana, firstTime, failed, round, results, resetProgress }),
-            [options, setOptions, answer, setAnswer, submit, nextKana, validKana, firstTime, failed, round, results, resetProgress], // eslint-disable-line @typescript-eslint/indent
+            [options, setOptions, answer, setAnswer, submit, nextKana, validKana, firstTime, failed, round, results, resetProgress], // eslint-disable-line @stylistic/indent
   );
 }
 

@@ -1,10 +1,10 @@
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 WORKDIR /build
 #RUN apk add --update --no-cache \
 #    # Gyp build dependencies
 #    python3 make g++ py-setuptools \
 #    # Canvas build dependencies
-#    pixman-dev cairo-dev pango-dev pkgconfig; \
+#    pixman-dev cairo-dev jpeg-dev pango-dev giflib-dev pixman-dev pangomm-dev libjpeg-turbo-dev freetype-dev pkgconfig; \
 #    rm -rf /var/cache/apk/*
 COPY . .
 RUN npm install && \
@@ -13,11 +13,11 @@ RUN npm install && \
     mv dist /app && \
     mv node_modules /app/node_modules
 
-FROM node:20-alpine AS runtime
+FROM node:22-alpine AS runtime
 WORKDIR /app
 #RUN apk add --update --no-cache \
 #    # Canvas runtime dependencies
-#    python3 cairo pango; \
+#    python3 cairo jpeg pango giflib pixman pangomm libjpeg-turbo freetype; \
 #    rm -rf /var/cache/apk/*
 ENV PORT=80
 EXPOSE 80

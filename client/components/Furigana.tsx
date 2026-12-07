@@ -109,11 +109,5 @@ const StyledRuby = styled("ruby", transientOptions)<{ $under?: boolean; $serif?:
 `);
 
 const Span = styled("span", transientOptions)<{ $serif?: boolean; $weight?: number }>(({ theme, $serif, $weight }) => baseStyle(theme, $serif, $weight));
-
 export const Rp = styled("rp", transientOptions)<{ $serif?: boolean; $weight?: number }>(({ theme, $serif, $weight }) => baseStyle(theme, $serif, $weight));
-
-export const Rt = styled("rt", transientOptions)<{ $serif?: boolean; $weight?: number }>(({ theme, $serif, $weight }) => css`
-  margin: -0.33em 0;
-  
-  ${baseStyle(theme, $serif, $weight)}
-`);
+export const Rt = styled("rt", transientOptions)<{ $serif?: boolean; $weight?: number }>(({ theme, $serif, $weight }) => baseStyle(theme, $serif, $weight));

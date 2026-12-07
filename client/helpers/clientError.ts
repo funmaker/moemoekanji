@@ -1,13 +1,14 @@
-import { AxiosError, AxiosResponse } from "axios";
-import { toast } from "react-toastify";
-import { ErrorResponse } from "../../types/api";
+import axios, { AxiosError, AxiosResponse } from "axios";
+import { toast, Id } from "react-toastify";
+import { ErrorResponse } from "../../types/api/commons";
 
 export class ClientError extends Error {
   status: number;
   response: AxiosResponse<ErrorResponse> | null;
   inner: any;
+  isCancel: boolean;
   toastTimeout: NodeJS.Timeout | null = null;
-  toastId: React.ReactText | null = null;
+  toastId: Id | null = null;
   
   constructor(error: AxiosError<ErrorResponse> | ErrorResponse | Error) {
     const anyError = error as any;
@@ -19,6 +20,7 @@ export class ClientError extends Error {
     this.response = anyError.response || null;
     this.stack = anyError.response?.data?.stack || anyError.stack || this.stack;
     this.inner = anyError;
+    this.isCancel = axios.isCancel(anyError);
   }
   
   prepareNotify() {
