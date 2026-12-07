@@ -4,7 +4,7 @@
 	"version": "1.0.0",
 	"main": "server.ts",
 	"author": "Fun Maker",
-	"repository": "https://github.com/funmaker/moe-moe-kanji",
+	"repository": "https://github.com/funmaker/moemoekanji",
 	"engines": {
 		"node": ">=22.12.0",
 		"npm": ">=10.0.0"

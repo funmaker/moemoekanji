@@ -51,7 +51,7 @@ export default function SideBar({ children, ...rest }: SidebarProps) {
       
       <Spacer />
       
-      <ButtonTab key="modeSwitch" component={Link} to="https://github.com/funmaker/moe-moe-kanji" external>
+      <ButtonTab key="modeSwitch" component={Link} to="https://github.com/funmaker/moemoekanji" external>
         <GitHubIcon fontSize="small" />
         <Furigana under="ギットハブ" serif weight={700}>GitHub</Furigana>
       </ButtonTab>
