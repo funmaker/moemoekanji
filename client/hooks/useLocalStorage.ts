@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from "react";
 
-export default function useLocalStorage<T>(key: string, defaultValue: T, transform?: (value: T) => T, deps: readonly unknown[] = []): [T, SetState<T>, boolean] {
+export default function useLocalStorage<T>(key: string, defaultValue: T, transform?: (value: T) => T): [T, SetState<T>, boolean] {
   const [present, setPresent] = useState(false);
   const [value, setValueRaw] = useState<T>(defaultValue);
-  const transformClb = useCallback((value: T) => transform ? transform(value) : value, [...deps, transform]); // eslint-disable-line react-hooks/use-memo,react-hooks/exhaustive-deps
+  const transformClb = useCallback((value: T) => transform ? transform(value) : value, [transform]);
   
   const setValue = useCallback((action: React.SetStateAction<T>) => {
     setValueRaw(oldValue => {

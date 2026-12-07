@@ -15,6 +15,10 @@ router.use((req, res, next) => {
 
 router.get([
   "/test",
+  "/kana",
+  "/kanji",
+  "/words",
+  "/grammar",
 ], (req, res) => res.react({}));
 
 router.get<never, IndexPageResponse>('/', async (req, res) => {

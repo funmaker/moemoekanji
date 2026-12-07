@@ -19,7 +19,6 @@ export default function SideBar({ children, ...rest }: SidebarProps) {
   const [location, navigate] = useLocation();
   
   const onNavigate = useCallback((ev: React.SyntheticEvent, location: string) => {
-    console.log(location);
     ev.preventDefault();
     navigate(location);
   }, [navigate]);
@@ -51,7 +50,7 @@ export default function SideBar({ children, ...rest }: SidebarProps) {
       
       <Spacer />
       
-      <ButtonTab key="modeSwitch" component={Link} to="https://github.com/funmaker/moemoekanji" external>
+      <ButtonTab component={Link} to="https://github.com/funmaker/moemoekanji" external>
         <GitHubIcon fontSize="small" />
         <Furigana under="ギットハブ" serif weight={700}>GitHub</Furigana>
       </ButtonTab>

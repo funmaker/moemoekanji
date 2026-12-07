@@ -58,6 +58,11 @@ interface KanaGameSave {
   results: KanaGameResults;
 }
 
+function loadGameSave(save: KanaGameSave) {
+  if(save.version !== 1) throw new Error(`Unsupported save version, expected: 1, got: ${save.version}`);
+  else return save;
+}
+
 export default function useKanaGame() {
   const [{
     round,
@@ -79,10 +84,7 @@ export default function useKanaGame() {
       historyLen: 5,
     },
     results: {},
-  }, save => {
-    if(save.version !== 1) throw new Error(`Unsupported save version, expected: 1, got: ${save.version}`);
-    else return save;
-  });
+  }, loadGameSave);
   
   const setOptions = useCallback<KanaGameSetOptions>((key, value) => setGameSave(save => ({
     ...save,
