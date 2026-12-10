@@ -19,7 +19,7 @@ export default function Furigana({ children, ...rest }: FuriganaProps) {
   );
 }
 
-export interface RubyProps {
+export interface RubyProps extends React.ComponentProps<"ruby"> {
   over?: React.ReactNode;
   under?: React.ReactNode;
   serif?: boolean;
@@ -27,10 +27,10 @@ export interface RubyProps {
   children: React.ReactNode;
 }
 
-export function Ruby({ over, under, serif, weight, children }: RubyProps) {
+export function Ruby({ over, under, serif, weight, children, ...rest }: RubyProps) {
   if(over && under) {
     return (
-      <StyledRuby $under $serif={serif} $weight={weight}>
+      <StyledRuby $under $serif={serif} $weight={weight} {...rest}>
         <StyledRuby>
           {children}
           <Rp>(</Rp>
@@ -44,7 +44,7 @@ export function Ruby({ over, under, serif, weight, children }: RubyProps) {
     );
   } else if(over) {
     return (
-      <StyledRuby $serif={serif} $weight={weight}>
+      <StyledRuby $serif={serif} $weight={weight} {...rest}>
         {children}
         <Rp>(</Rp>
         <Rt>{over}</Rt>
@@ -53,7 +53,7 @@ export function Ruby({ over, under, serif, weight, children }: RubyProps) {
     );
   } else if(under) {
     return (
-      <StyledRuby $under $serif={serif} $weight={weight}>
+      <StyledRuby $under $serif={serif} $weight={weight} {...rest}>
         {children}
         <Rp>[</Rp>
         <Rt>{under}</Rt>
@@ -61,7 +61,7 @@ export function Ruby({ over, under, serif, weight, children }: RubyProps) {
       </StyledRuby>
     );
   } else if(serif !== undefined) {
-    return <Span $serif={serif} $weight={weight}>{children}</Span>;
+    return <Span $serif={serif} $weight={weight} {...rest}>{children}</Span>;
   } else {
     return children;
   }

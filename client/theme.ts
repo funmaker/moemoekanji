@@ -1,13 +1,26 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-import { backdropClasses, ColorSystemOptions, createTheme } from "@mui/material";
+import { backdropClasses, ColorSystemOptions, createTheme, Palette, PaletteColor, PaletteColorOptions } from "@mui/material";
 
 export const parseColorScheme = (value: string | null | undefined) => value === "light" ? "light" : "dark";
 
+export type Colors = keyof {
+  [K in keyof Palette as Palette[K] extends PaletteColor ? K : never]: Palette[K];
+};
+
 const palette = (mode: "light" | "dark"): ColorSystemOptions["palette"] => ({
   primary: { main: '#1b94d1' },
-  secondary: mode === "light"
-    ? { main: '#000000' }
-    : { main: '#ffffff' },
+  secondary: {
+    main: mode === "light" ? '#000000' : '#ffffff',
+  },
+  gayming: {
+    main: 'hsl(calc(200deg + var(--gayming-hue)) 77% 46%)',
+    dark: "hsl(calc(200deg + var(--gayming-hue) 78% 32%)",
+    light: "hsl(calc(200deg + var(--gayming-hue) 66% 57%)",
+    contrastText: "#fff",
+  },
+  background: {
+    default: mode === "light" ? "#f8f8f8" : "#111111",
+  },
 });
 
 const theme = createTheme({
@@ -72,7 +85,27 @@ const theme = createTheme({
       },
     },
     MuiContainer: {
-      defaultProps: { maxWidth: "xl" },
+      defaultProps: { maxWidth: "lg" },
+    },
+    MuiAccordion: {
+      styleOverrides: {
+        root: ({ color, theme }) => ({
+          "borderBottom": `${color ? theme.palette[color as Colors].main : theme.palette.divider} 0 solid`,
+          "&:last-of-type": {
+            borderBottomWidth: "2px",
+          },
+        }),
+      },
+      variants: [
+        {
+          props: { expanded: true },
+          style: ({ theme }) => ({
+            borderBottomLeftRadius: theme.shape.borderRadius,
+            borderBottomRightRadius: theme.shape.borderRadius,
+            borderBottomWidth: "2px",
+          }),
+        },
+      ],
     },
   },
   typography: {
@@ -95,8 +128,13 @@ const theme = createTheme({
 export default theme;
 
 declare module '@mui/material/styles' {
-  // interface Palette {}
-  // interface PaletteOptions {}
+  interface Palette {
+    gayming: PaletteColor;
+  }
+  
+  interface PaletteOptions {
+    gayming: PaletteColorOptions;
+  }
   
   interface TypographyVariants {
     fontFamilySerif: React.CSSProperties['fontFamily'];
@@ -110,6 +148,12 @@ declare module '@mui/material/styles' {
 declare module '@mui/material/Paper' {
   interface PaperPropsVariantOverrides {
     acrylic: true;
+  }
+}
+
+declare module '@mui/material/Button' {
+  interface ButtonPropsColorOverrides {
+    gayming: true;
   }
 }
 

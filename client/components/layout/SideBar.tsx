@@ -3,7 +3,7 @@ import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import { useLocation } from "wouter";
-import { css, styled, useColorScheme, Tabs, AppBarProps, ButtonProps, AppBar, keyframes, Tab, ButtonBase, Theme, svgIconClasses } from "@mui/material";
+import { css, styled, useColorScheme, Tabs, AppBarProps, ButtonProps, AppBar, Tab, ButtonBase, Theme, svgIconClasses } from "@mui/material";
 import Furigana from "../Furigana";
 import Link from "../Link";
 
@@ -45,6 +45,9 @@ export default function SideBar({ children, ...rest }: SidebarProps) {
         </NavTab>
         <NavTab value="/grammar">
           <Furigana under="Grammar" serif weight={700}>文[ぶん]法[ぽう]</Furigana>
+        </NavTab>
+        <NavTab value="/resources">
+          <Furigana under="Resources" serif weight={700}>教[きょう]材[ざい]</Furigana>
         </NavTab>
       </Tabs>
       
@@ -88,22 +91,17 @@ function NavTab({ value, children, ...rest }: NavButtonProps) {
 
 const preventDefault = (ev: React.SyntheticEvent) => ev.preventDefault();
 
-const sidebarAnim = keyframes`
-  0%   { filter: hue-rotate(0); }
-  100% { filter: hue-rotate(360deg); }
-`;
-
 const StyledSidebar = styled(AppBar)(({ theme }) => css`
   flex: 0 0 15rem;
   height: 100vh;
   background: url("/static/images/pattern-footer.svg"), ${theme.palette.background.paper};
-  animation: ${sidebarAnim} 60s infinite linear;
+  text-shadow: ${theme.palette.background.paper} 2px 2px;
+  filter: hue-rotate(var(--gayming-hue));
 `);
 
 const tabTextStyles = (theme: Theme) => css`
   font-size: 1.75rem;
   color: ${theme.palette.text.primary};
-  text-shadow: ${theme.palette.background.paper} 2px 2px;
   padding: 1rem 0;
   
   &:not(:last-child) {

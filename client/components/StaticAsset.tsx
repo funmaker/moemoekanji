@@ -3,7 +3,8 @@ import { styled } from "@mui/material";
 
 export type StaticAssetName
   = "logoSmall"
-  | "logo";
+  | "logo"
+  | "construction_sign";
 
 interface StaticAssetSpecificProps {
   name?: StaticAssetName;
@@ -19,6 +20,8 @@ export default function StaticAsset({ name, ...rest }: StaticAssetProps) {
       return <img width="64" height="64" src="/static/logoSmall.svg" alt={name} {...rest} />;
     case "logo":
       return <img width="224" height="64" src="/static/logo.svg" alt={name} {...rest} />;
+    case "construction_sign":
+      return <img width="48" height="64" src="/static/images/construction_sign.png" alt={name} {...rest} />;
     default: {
       const { width, height, alt, ...restRest } = rest;
       return (

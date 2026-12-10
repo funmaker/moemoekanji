@@ -6,12 +6,15 @@ import { COLOR_SCHEME_KEY, InitialData } from "../types/api/commons";
 import { ClientError } from "./helpers/clientError";
 import { PageDataProvider } from "./hooks/usePageData";
 import { SSRProvider } from "./hooks/useSSR";
+import { UserSaveProvider } from "./hooks/useUserSave";
 import schemeStorageManager from "./hooks/colorSchemeManager";
 import Layout from "./components/layout/Layout";
 import ErrorPage from "./routes/ErrorPage";
 import IndexPage from "./routes/IndexPage";
 import KanaPage from "./routes/kana/KanaPage";
+import ResourcesPage from "./routes/ResourcesPage";
 import TestPage from "./routes/TestPage";
+import WipPage from "./routes/WipPage";
 import theme from "./theme";
 import "./globals.css";
 
@@ -44,15 +47,21 @@ export default function App({ initialData }: AppProps) {
       <CssBaseline />
       <SSRProvider>
         <PageDataProvider initialData={initialData}>
-          <Router>
-            <Switch>
-              <Route path="/"><Layout><IndexPage /></Layout></Route>
-              <Route path="/kana"><Layout><KanaPage /></Layout></Route>
-              <Route path="/test"><Layout><TestPage /></Layout></Route>
-              <Route><Layout><ErrorPage error={notFoundError} /></Layout></Route>
-            </Switch>
-          </Router>
-          <ToastContainer position="bottom-right" newestOnTop />
+          <UserSaveProvider>
+            <Router>
+              <Switch>
+                <Route path="/"><Layout><IndexPage /></Layout></Route>
+                <Route path="/kana"><Layout><KanaPage /></Layout></Route>
+                <Route path="/kanji"><Layout><WipPage title="Kanji Garden" /></Layout></Route>
+                <Route path="/words"><Layout><WipPage title="Vocabulary" /></Layout></Route>
+                <Route path="/grammar"><Layout><WipPage title="Grammar" /></Layout></Route>
+                <Route path="/resources"><Layout><ResourcesPage /></Layout></Route>
+                <Route path="/test"><Layout><TestPage /></Layout></Route>
+                <Route><Layout><ErrorPage error={notFoundError} /></Layout></Route>
+              </Switch>
+            </Router>
+            <ToastContainer position="bottom-right" newestOnTop />
+          </UserSaveProvider>
         </PageDataProvider>
       </SSRProvider>
     </ThemeProvider>

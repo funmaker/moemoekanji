@@ -9,3 +9,18 @@
 html, body, #root {
   height: 100%;
 }
+
+@property --gayming-hue {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: true;
+}
+
+@keyframes gayming {
+  0%   { --gayming-hue: 0deg; }
+  100% { --gayming-hue: 360deg; }
+}
+
+:root {
+  animation: gayming 60s infinite linear;
+}

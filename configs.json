@@ -1,5 +1,5 @@
 {
-	"port": 3939,
+	"port": 3900,
 	"session": {
 		"secret": "=== Change This ==="
 	},

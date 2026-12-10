@@ -59,7 +59,14 @@ function ButtonsSection() {
       <Row>
         <AsyncButton variant="contained" onClick={onAsyncClick}>AsyncButton (1.5s)</AsyncButton>
         <AsyncButton variant="outlined" onClick={onAsyncClick}>Outlined</AsyncButton>
-        <AsyncButton variant="text" color="secondary" onClick={onAsyncClick}>Secondary text</AsyncButton>
+        <AsyncButton variant="text" color="secondary" onClick={onAsyncClick}>Secondary</AsyncButton>
+      </Row>
+      <Row>
+        <AsyncButton variant="contained" color="gayming" onClick={onAsyncClick}>Gayming</AsyncButton>
+        <AsyncButton variant="outlined" color="gayming" onClick={onAsyncClick}>Outlined</AsyncButton>
+        <AsyncButton variant="text" color="gayming" onClick={onAsyncClick}>Text</AsyncButton>
+      </Row>
+      <Row>
         <AsyncButton variant="contained" loading>Always loading</AsyncButton>
         <Button variant="outlined" color="error" onClick={onOpen}>Open ConfirmDialog</Button>
       </Row>

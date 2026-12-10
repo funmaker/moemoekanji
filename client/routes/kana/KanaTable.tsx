@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Paper, styled } from "@mui/material";
 import { css } from "@mui/styled-engine";
 import { transientOptions } from "../../helpers/utils";
@@ -44,21 +44,32 @@ interface KanaTableProps {
 }
 
 export function KanaTable({ results, validKana, rows, cols, cells, nextKana }: KanaTableProps) {
+  const { rowsEnabled, colsEnabled } = useMemo(() => {
+    const enabledKana = new Set(validKana);
+    
+    return {
+      rowsEnabled: rows.map((row, rowId) => cells.some(colCells => colCells[rowId] && enabledKana.has(colCells[rowId]))),
+      colsEnabled: cols.map((col, colId) => cells[colId].some(cell => cell && enabledKana.has(cell))),
+    };
+  }, [cells, cols, rows, validKana]);
+  
+  if(rowsEnabled.every(x => !x) || colsEnabled.every(x => !x)) return null;
+  
   return (
     <Table component="table" elevation={4}>
       <thead>
         <tr>
           <th></th>
-          {rows.map(col => <th key={col}>{col}</th>)}
+          {rows.map((row, rowId) => rowsEnabled[rowId] && <th key={row}>{row}</th>)}
         </tr>
       </thead>
       <tbody>
-        {cols.map((col, colId) => (
+        {cols.map((col, colId) => colsEnabled[colId] && (
           <tr key={col}>
             <td>
               {col}
             </td>
-            {rows.map((row, rowId) => <KanaCell key={row} kana={cells[colId][rowId]} results={results} validKana={validKana} nextKana={nextKana} />)}
+            {rows.map((row, rowId) => rowsEnabled[rowId] && <KanaCell key={row} kana={cells[colId][rowId]} results={results} validKana={validKana} nextKana={nextKana} />)}
           </tr>
         ))}
       </tbody>
@@ -150,7 +161,7 @@ const StyledKanaCell = styled("td", transientOptions)<{
   $disabled?: boolean;
 }>(({ theme, $firstTime, $perfect, $score, $disabled }) => css`
   ${$disabled && css`
-    opacity: 0.5;
+    opacity: 0.25;
   `};
   
   ${$firstTime && css`

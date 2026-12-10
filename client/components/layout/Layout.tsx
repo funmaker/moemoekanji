@@ -3,6 +3,7 @@ import { alpha, Backdrop, CircularProgress, Container, css, keyframes, Paper, st
 import { transientOptions } from "../../helpers/utils";
 import usePageData from "../../hooks/usePageData";
 import ErrorPage from "../../routes/ErrorPage";
+import UserStateErrorDialog from "../UserStateErrorDialog";
 import StaticAsset from "../StaticAsset";
 import SideBar from "./SideBar";
 
@@ -21,6 +22,8 @@ export default function Layout({ thin = false, sidebar = !thin, children }: Layo
   } else {
     content = <>
       {children}
+      
+      <UserStateErrorDialog />
       <StyledBackdrop open={fetching} $delayed={fetching}>
         <CircularProgress />
       </StyledBackdrop>

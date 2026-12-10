@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import useLocalStorage from "../../hooks/useLocalStorage";
+import { SetStateAction, useCallback, useEffect, useMemo, useState } from "react";
+import useUserSave from "../../hooks/useUserSave";
 import kanaList from "../../helpers/kana.json";
 import { mapObject } from "../../helpers/utils";
 import { Kana } from "./KanaPage";
@@ -44,47 +44,36 @@ export interface KanaGameOptions {
   extended: boolean;
   obsolete: boolean;
   enterToEnter: boolean;
+  showExperimental: boolean;
   refreshChance: number;
   difficulty: number;
   historyLen: number;
 }
 
-export type KanaGameSetOptions = <K extends keyof KanaGameOptions>(key: K, value: React.SetStateAction<KanaGameOptions[K]>) => void;
+export type KanaGameSetOptions = <K extends keyof KanaGameOptions>(key: K, value: SetStateAction<KanaGameOptions[K]>) => void;
 
-interface KanaGameSave {
-  version: number;
+export interface KanaGameState {
   round: number;
   options: KanaGameOptions;
   results: KanaGameResults;
 }
 
-function loadGameSave(save: KanaGameSave) {
-  if(save.version !== 1) throw new Error(`Unsupported save version, expected: 1, got: ${save.version}`);
-  else return save;
-}
-
 export default function useKanaGame() {
-  const [{
-    round,
-    options,
-    results,
-  }, setGameSave] = useLocalStorage<KanaGameSave>("kanaGame", {
-    version: 1,
-    round: 1,
-    options: {
-      hiragana: true,
-      katakana: true,
-      dakuten: true,
-      youon: true,
-      extended: false,
-      obsolete: false,
-      enterToEnter: false,
-      refreshChance: 0.5,
-      difficulty: 1,
-      historyLen: 5,
+  const {
+    state: {
+      kanaGame: {
+        round,
+        options,
+        results,
+      },
     },
-    results: {},
-  }, loadGameSave);
+    setState,
+  } = useUserSave();
+  
+  const setGameSave = useCallback((action: SetStateAction<KanaGameState>) => setState(state => ({
+    ...state,
+    kanaGame: typeof action === "function" ? action(state.kanaGame) : action,
+  })), [setState]);
   
   const setOptions = useCallback<KanaGameSetOptions>((key, value) => setGameSave(save => ({
     ...save,
