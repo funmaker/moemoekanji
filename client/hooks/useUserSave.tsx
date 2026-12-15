@@ -35,6 +35,7 @@ const DEFAULT_USER_SAVE: UserSave = {
       obsolete: false,
       enterToEnter: false,
       showExperimental: false,
+      hideComplete: false,
       refreshChance: 0.5,
       difficulty: 1,
       historyLen: 5,

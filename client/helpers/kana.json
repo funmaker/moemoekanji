@@ -49,7 +49,7 @@
     { "char": "𛄟",    "katakana": false, "dakuten": false, "handakuten": false, "youon": false, "obsolete": true,  "extended": false, "row": "w",  "col": "u", "romaji": ["wu", "u"] },
     { "char": "ゑ",    "katakana": false, "dakuten": false, "handakuten": false, "youon": false, "obsolete": true,  "extended": false, "row": "w",  "col": "e", "romaji": ["we", "e"] },
     { "char": "を",    "katakana": false, "dakuten": false, "handakuten": false, "youon": false, "obsolete": false, "extended": false, "row": "w",  "col": "o", "romaji": ["wo", "o"] },
-    { "char": "ん",    "katakana": false, "dakuten": false, "handakuten": false, "youon": false, "obsolete": false, "extended": false, "row": "n2",  "col": "o", "romaji": ["n", "nn"] },
+    { "char": "ん",    "katakana": false, "dakuten": false, "handakuten": false, "youon": false, "obsolete": false, "extended": false, "row": "nn",  "col": "o", "romaji": ["n", "nn"] },
 
     { "char": "が",    "katakana": false, "dakuten": true,  "handakuten": false, "youon": false, "obsolete": false, "extended": false, "row": "g",  "col": "a", "romaji": ["ga"] },
     { "char": "ぎ",    "katakana": false, "dakuten": true,  "handakuten": false, "youon": false, "obsolete": false, "extended": false, "row": "g",  "col": "i", "romaji": ["gi"] },
@@ -173,7 +173,7 @@
     { "char": "𛄢",    "katakana": true,  "dakuten": false, "handakuten": false, "youon": false, "obsolete": true,  "extended": false, "row": "w",  "col": "u", "romaji": ["wu", "u"] },
     { "char": "ヱ",    "katakana": true,  "dakuten": false, "handakuten": false, "youon": false, "obsolete": true,  "extended": false, "row": "w",  "col": "e", "romaji": ["we", "e"] },
     { "char": "ヲ",    "katakana": true,  "dakuten": false, "handakuten": false, "youon": false, "obsolete": false, "extended": false, "row": "w",  "col": "o", "romaji": ["wo", "o"] },
-    { "char": "ン",    "katakana": true,  "dakuten": false, "handakuten": false, "youon": false, "obsolete": false, "extended": false, "row": "n2",  "col": "o", "romaji": ["n", "nn"] },
+    { "char": "ン",    "katakana": true,  "dakuten": false, "handakuten": false, "youon": false, "obsolete": false, "extended": false, "row": "nn",  "col": "o", "romaji": ["n", "nn"] },
 
     { "char": "ガ",    "katakana": true,  "dakuten": true,  "handakuten": false, "youon": false, "obsolete": false, "extended": false, "row": "g",  "col": "a", "romaji": ["ga"] },
     { "char": "ギ",    "katakana": true,  "dakuten": true,  "handakuten": false, "youon": false, "obsolete": false, "extended": false, "row": "g",  "col": "i", "romaji": ["gi"] },

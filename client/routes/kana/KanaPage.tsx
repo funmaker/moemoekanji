@@ -43,11 +43,48 @@ export default function KanaPage() {
     if(ev.key === "Enter") submit();
   }, [submit]);
   
+  const progress = validKana.reduce((acc, val) => acc + +(results[val.char]?.score === 1), 0) / validKana.length;
+  
+  let callToAction = null;
+  if(validKana.length === 0) {
+    callToAction = (
+      <ContinueWrap>
+        <Typography>No character set has been selected.</Typography>
+        <Typography gutterBottom>Choose first character set:</Typography>
+        <OptionsButton value={options.hiragana} flag="hiragana" setOptions={setOptions} label="Hiragana (あ, か, さ, た, ...)" />
+        <OptionsButton value={options.katakana} flag="katakana" setOptions={setOptions} label="Katakana (ア, カ, サ, タ, ...)" />
+      </ContinueWrap>
+    );
+  } else if(progress === 1 && options.hiragana && options.katakana && options.dakuten && options.youon) {
+    if(!options.hideComplete) {
+      callToAction = (
+        <ContinueWrap>
+          <Typography color="gayming" variant="h3" gutterBottom>Completed!</Typography>
+          <Typography>You&apos;ve learned all the standard character sets.</Typography>
+          <Typography gutterBottom>Feel free to visit this page again to practice.</Typography>
+          <OptionsButton value={options.hideComplete} flag="hideComplete" setOptions={setOptions} label="Hide this message" />
+        </ContinueWrap>
+      );
+    }
+  } else if(progress === 1) {
+    callToAction = (
+      <ContinueWrap>
+        <Typography color="gayming" variant="h3" gutterBottom>Completed!</Typography>
+        <Typography gutterBottom>Add next character set:</Typography>
+        <OptionsButton value={options.hiragana} flag="hiragana" setOptions={setOptions} label="Hiragana (あ, か, さ, た, ...)" />
+        <OptionsButton value={options.katakana} flag="katakana" setOptions={setOptions} label="Katakana (ア, カ, サ, タ, ...)" />
+        <OptionsButton value={options.dakuten} flag="dakuten" setOptions={setOptions} label="(Han)dakuten (が, ざ, だ, ぱ, ...)" />
+        <OptionsButton value={options.youon} flag="youon" setOptions={setOptions} label="Youon (きゃ, しゃ, ちゃ, ...)" />
+      </ContinueWrap>
+    );
+  }
+  
   return (
     <Container>
       <PageHeader header="Kana Game" subheader="Write down the name of the displayed character. New characters will be introduced automatically as you progress through the game." />
       
       <GameWrap $attached={!statusOpen}>
+        {callToAction}
         <Reading $firstTime={firstTime} $failed={failed}>{(firstTime || failed) && nextKana?.romaji[0]}</Reading>
         <KanaChar>{nextKana?.char || ""}</KanaChar>
         <AnswerInput variant="filled" hiddenLabel value={answer} onChange={onAnswerChange} onKeyDown={onKeyDown} />
@@ -65,10 +102,10 @@ export default function KanaPage() {
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>Settings</AccordionSummary>
         <AccordionDetails>
           <Grid container spacing={1} columns={{ xs: 1, md: 2, lg: 3 }}>
-            <OptionsToggle value={options.hiragana} flag="hiragana" setOptions={setOptions} label="Hiragana (あ, か, さ, た...)" />
-            <OptionsToggle value={options.katakana} flag="katakana" setOptions={setOptions} label="Katakana (ア, カ, サ, タ...)" />
-            <OptionsToggle value={options.dakuten} flag="dakuten" setOptions={setOptions} label="(Han)dakuten (が, ざ, だ, ぱ...)" />
-            <OptionsToggle value={options.youon} flag="youon" setOptions={setOptions} label="Youon (きゃ, しゃ, ちゃ...)" />
+            <OptionsToggle value={options.hiragana} flag="hiragana" setOptions={setOptions} label="Hiragana (あ, か, さ, た, ...)" />
+            <OptionsToggle value={options.katakana} flag="katakana" setOptions={setOptions} label="Katakana (ア, カ, サ, タ, ...)" />
+            <OptionsToggle value={options.dakuten} flag="dakuten" setOptions={setOptions} label="(Han)dakuten (が, ざ, だ, ぱ, ...)" />
+            <OptionsToggle value={options.youon} flag="youon" setOptions={setOptions} label="Youon (きゃ, しゃ, ちゃ, ...)" />
             <OptionsToggle value={options.enterToEnter} flag="enterToEnter" setOptions={setOptions} label="Wait for Enter" />
             <OptionsToggle value={options.showExperimental} flag="showExperimental" setOptions={setOptions} label="Show Experimental Settings" />
           </Grid>
@@ -76,8 +113,8 @@ export default function KanaPage() {
           <Collapse in={options.showExperimental}>
             <PaddedDivider />
             <Grid container spacing={1} columns={{ xs: 1, md: 2, lg: 3 }}>
-              <OptionsToggle value={options.extended} flag="extended" setOptions={setOptions} label="Extended (ヴ, チェ, フィェ...)" />
               <OptionsToggle value={options.obsolete} flag="obsolete" setOptions={setOptions} label="Obsolete (𛀁, ゐ, ゑ...)" />
+              <OptionsToggle value={options.extended} flag="extended" setOptions={setOptions} label="Extended (ヴ, チェ, フィェ...)" />
             </Grid>
             <OptionsSlider flag="refreshChance" setOptions={setOptions}
                            label="Randomness" leftLabel="Less random revisions" rightLabel="More random revisions"
@@ -95,6 +132,8 @@ export default function KanaPage() {
           <Button variant="text" color="error" onClick={onResetOpen}>Reset Progress</Button>
           <ConfirmDialog header="Reset Progress?"
                          content="Are you sure you want to reset your progress?"
+                         confirmColor="error"
+                         confirmText="Reset Progress"
                          open={resetOpen} onClose={onResetClose} onConfirm={resetProgress} />
         </AccordionDetails>
       </Accordion>
@@ -109,25 +148,32 @@ export default function KanaPage() {
   );
 }
 
-interface OptionsToggleProps extends CheckboxProps {
+interface OptionsToggleProps extends Omit<CheckboxProps, "size"> {
   label: React.ReactNode;
   value: boolean;
   flag: keyof KanaGameOptions;
   setOptions: KanaGameSetOptions;
-  xs?: number;
+  size?: number;
 }
 
-function OptionsToggle({ label, value, flag, setOptions, xs, ...rest }: OptionsToggleProps) {
+function OptionsToggle({ label, value, flag, setOptions, size, ...rest }: OptionsToggleProps) {
   const onToggle = useCallback(() => setOptions(flag, x => !x), [flag, setOptions]);
   
   return (
-    <Grid size={xs ?? 1}>
+    <Grid size={size ?? 1}>
       <FormControlLabel label={label}
                         control={<Checkbox checked={value}
                                            onChange={onToggle}
                                            {...rest} />} />
     </Grid>
   );
+}
+
+function OptionsButton({ label, value, flag, setOptions, className }: OptionsToggleProps) {
+  const onClick = useCallback(() => setOptions(flag, true), [flag, setOptions]);
+  
+  if(value) return null;
+  else return <Button onClick={onClick} className={className}>{label}</Button>;
 }
 
 interface OptionsSliderProps extends SliderProps {
@@ -180,7 +226,8 @@ function OptionsSlider({ flag, setOptions, label, leftLabel, rightLabel, value, 
   );
 }
 
-const GameWrap = styled(Box, transientOptions)<{ $attached?: boolean }>(({ theme, $attached }) => css`
+const GameWrap = styled(Box, transientOptions)<{ $attached?: boolean }>(({ $attached }) => css`
+  align-items: center;
   transition: border-radius 0.15s, border-bottom-width 0.15s;
   
   ${$attached && css`
@@ -190,20 +237,23 @@ const GameWrap = styled(Box, transientOptions)<{ $attached?: boolean }>(({ theme
   `}
 `);
 
-const AnswerInput = styled(TextField)`
+const ContinueWrap = styled(Typography)`
+  position: absolute;
+  top: 2rem;
+  left: 2rem;
   display: flex;
-  margin: 4rem auto 3rem;
-  max-width: 20em;
+  flex-direction: column;
+  align-items: flex-start;
   
-  input {
-    text-align: center;
-    font-size: 150%;
+  button {
+    margin-left: -0.5rem;
   }
 `;
 
 const Reading = styled("div", transientOptions)<{ $firstTime?: boolean; $failed?: boolean }>(({ theme, $firstTime, $failed }) => css`
+  display: inline-block;
   text-align: center;
-  margin: 3rem 0 1rem;
+  margin: 1rem 0;
   font-size: 3rem;
   line-height: 1;
   min-height: 1em;
@@ -217,6 +267,17 @@ const KanaChar = styled("div")`
   font-size: 6rem;
   line-height: 1;
   min-height: 1em;
+`;
+
+const AnswerInput = styled(TextField)`
+  display: flex;
+  margin: 4rem 0 1rem;
+  max-width: 20em;
+  
+  input {
+    text-align: center;
+    font-size: 150%;
+  }
 `;
 
 const PaddedDivider = styled(Divider)`

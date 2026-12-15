@@ -39,7 +39,7 @@ export default function IndexPage() {
               Look up kanji to explore their meanings, components, radicals, and mnemonics.
             </Typography>
             <BottomButton variant="contained" color="secondary" fullWidth component={Link} to="/kanji">
-              Explore Kanji
+              Look up Kanji
             </BottomButton>
           </Box>
         </Grid>

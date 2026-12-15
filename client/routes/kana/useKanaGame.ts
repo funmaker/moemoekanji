@@ -45,6 +45,7 @@ export interface KanaGameOptions {
   obsolete: boolean;
   enterToEnter: boolean;
   showExperimental: boolean;
+  hideComplete: boolean;
   refreshChance: number;
   difficulty: number;
   historyLen: number;
@@ -146,6 +147,10 @@ export default function useKanaGame() {
   const resetProgress = useCallback(() => setGameSave(save => ({
     ...save,
     results: {},
+    options: {
+      ...save.options,
+      hideComplete: false,
+    },
   })), [setGameSave]);
   
   // eslint-disable-next-line react-hooks/set-state-in-effect

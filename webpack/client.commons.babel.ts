@@ -30,6 +30,18 @@ export const babelOptions = {
     "@babel/preset-typescript",
   ] as Array<string | [string, ...any[]]>,
   plugins: [
+    ["@emotion/babel-plugin", {
+      importMap: {
+        "@mui/material": {
+          styled: {
+            canonicalImport: ["@emotion/styled", "default"],
+          },
+          css: {
+            canonicalImport: ["@emotion/react", "css"],
+          },
+        },
+      },
+    }],
     "babel-plugin-transform-typescript-metadata",
     ['@babel/plugin-proposal-decorators', { legacy: true }],
     ['@babel/plugin-transform-class-properties', { loose: true }],

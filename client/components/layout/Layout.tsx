@@ -64,13 +64,18 @@ export default function Layout({ thin = false, sidebar = !thin, children }: Layo
   }
 }
 
-const StyledLayout = styled("div", transientOptions)`
+const StyledLayout = styled("div", transientOptions)(({ theme }) => css`
   position: relative;
   min-height: 100%;
   z-index: 0;
   justify-content: stretch;
   display: flex;
-`;
+  flex-direction: column;
+  
+  ${theme.breakpoints.up("md")} {
+    flex-direction: row;
+  }
+`);
 
 const Logo = styled(StaticAsset)`
   display: block;
