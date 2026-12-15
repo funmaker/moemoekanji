@@ -5,7 +5,7 @@ import GitHubIcon from '@mui/icons-material/GitHub';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import { useLocation } from "wouter";
-import { css, styled, useColorScheme, Tabs, AppBarProps, ButtonProps, AppBar, Tab, ButtonBase, Theme, svgIconClasses, tabsClasses, IconButton, Toolbar, Drawer, drawerClasses } from "@mui/material";
+import { css, styled, useColorScheme, Tabs, AppBarProps, ButtonProps, AppBar, Tab, ButtonBase, Theme, svgIconClasses, tabsClasses, IconButton, Toolbar, Drawer, drawerClasses, tabClasses, alpha } from "@mui/material";
 import type { ComponentSelector } from "@mui/styled-engine";
 import Furigana from "../Furigana";
 import Link from "../Link";
@@ -132,6 +132,7 @@ const DesktopSidebar = styled(AppBar)(({ theme }) => css`
   flex: 0 0 15rem;
   height: 100dvh;
   overflow: hidden auto;
+  user-select: none;
   ${patternBackground(theme)}
   
   .${tabsClasses.root} {
@@ -148,8 +149,12 @@ const StyledTab = styled(Tab)(({ theme }) => css`
   color: ${theme.palette.text.primary};
   padding: 1rem 0;
   border-bottom: ${theme.palette.divider} 1px solid;
-  
+  opacity: 1.0;
   max-width: none;
+  
+  &:not(.${tabClasses.selected}) {
+    color: ${alpha(theme.palette.text.primary, 0.6)};
+  }
 `) as typeof Tab;
 
 const ButtonTab = styled(ButtonBase)(({ theme }) => css`
@@ -157,7 +162,6 @@ const ButtonTab = styled(ButtonBase)(({ theme }) => css`
   padding: 1rem 0 1rem 3rem;
   color: ${theme.palette.text.primary};
   font-size: 1.5rem;
-  margin-bottom: -1px;
   border-bottom: ${theme.palette.divider} 1px solid;
   
   .${svgIconClasses.root} {
@@ -178,12 +182,11 @@ const MobileMenuCloseButton = styled(ButtonBase)(({ theme }) => css`
 
 const Spacer = styled("div")(({ theme }) => css`
   flex: 1;
-  margin-top: -1px;
-  
-  border-bottom: ${theme.palette.divider} 1px solid;
+  box-shadow: 0 -1px 0 0 ${theme.palette.divider} inset;
 `);
 
 const MobileAppBar = styled(AppBar)(({ theme }) => css`
+  user-select: none;
   ${patternBackground(theme)}
   
   ${theme.breakpoints.up("md")} {
@@ -199,6 +202,7 @@ const MobileTitle = styled("div")`
 const MobileSidebar = styled(Drawer)(({ theme }) => css`
   .${drawerClasses.paper} {
     width: 100dvw;
+    user-select: none;
     ${patternBackground(theme)}
     
     ${theme.breakpoints.up("sm")} {

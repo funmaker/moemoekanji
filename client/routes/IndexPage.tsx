@@ -2,16 +2,12 @@ import React from 'react';
 import { Button, Container, styled, Typography } from '@mui/material';
 import Grid from "@mui/material/Grid";
 import Box from "../components/Box";
-import Furigana from "../components/Furigana";
 import Link from "../components/Link";
 
 export default function IndexPage() {
   return (
     <StyledIndexPage>
       <Box color="gayming">
-        <Typography variant="h3" component="h1" align="center">
-          <Furigana under="Moe Moe Kanji" serif weight={700}>萌[も]え 萌[も]え 漢[かん] 字[じ]</Furigana>
-        </Typography>
         <Typography variant="body1" color="textSecondary" align="justify">
           Welcome! Moe Moe Kanji is a collection of tools I created to help myself during
           the process of learning Japanese. Maybe you will find them useful as well.
@@ -90,7 +86,7 @@ export default function IndexPage() {
 const StyledIndexPage = styled(Container)`
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1rem;
 `;
 
 const BottomButton = styled(Button)`

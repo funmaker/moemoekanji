@@ -22,7 +22,6 @@ export default function WipPage({ title }: WipPageProps) {
 }
 
 const StyledBox = styled(Box)`
-  margin-top: 8rem;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;

@@ -87,7 +87,9 @@ export default function KanaPage() {
         {callToAction}
         <Reading $firstTime={firstTime} $failed={failed}>{(firstTime || failed) && nextKana?.romaji[0]}</Reading>
         <KanaChar>{nextKana?.char || ""}</KanaChar>
-        <AnswerInput variant="filled" hiddenLabel value={answer} onChange={onAnswerChange} onKeyDown={onKeyDown} />
+        <AnswerInput value={answer} variant="filled" hiddenLabel autoFocus
+                     slotProps={{ htmlInput: { autoCapitalize: "off", autoComplete: "off", autoCorrect: "off" } }}
+                     onChange={onAnswerChange} onKeyDown={onKeyDown} />
       </GameWrap>
       
       <Accordion expanded={statusOpen} onChange={onStatsOpenChange}>
@@ -237,7 +239,7 @@ const GameWrap = styled(Box, transientOptions)<{ $attached?: boolean }>(({ $atta
   `}
 `);
 
-const ContinueWrap = styled(Typography)`
+const ContinueWrap = styled(Typography)(({ theme }) => css`
   position: absolute;
   top: 2rem;
   left: 2rem;
@@ -248,7 +250,13 @@ const ContinueWrap = styled(Typography)`
   button {
     margin-left: -0.5rem;
   }
-`;
+  
+  ${theme.breakpoints.down("sm")} {
+    position: static;
+    align-self: flex-start;
+    margin-bottom: -6rem;
+  }
+`);
 
 const Reading = styled("div", transientOptions)<{ $firstTime?: boolean; $failed?: boolean }>(({ theme, $firstTime, $failed }) => css`
   display: inline-block;

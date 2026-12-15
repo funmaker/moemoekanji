@@ -1,15 +1,8 @@
-# Webapp Boilerplate
+# Moe Moe Kanji
 
-Basic boilerplate for isomorphic React web apps. Including:
-- Node.js
-- Typescript
-- Material UI
-- React
-- Webpack
-- Sass
-- Babel
-- Handlebars
-- Universal Hot Reload
+https://kanji.funmaker.moe/
+
+Collection of tools I created to help myself during the process of learning Japanese.
 
 ## Usage
 

@@ -21,6 +21,7 @@ export interface KanaGame {
   round: number;
   results: KanaGameResults;
   resetProgress: () => void;
+  learnAll: () => void;
 }
 
 export interface KanaGameResult {
@@ -123,6 +124,8 @@ export default function useKanaGame() {
   }, [failed, lastSolve, nextKana, options.historyLen, round, setGameSave]);
   
   const setAnswer = useCallback((answer: string) => {
+    answer = answer.toLowerCase();
+    
     setAnswerRaw(answer);
     
     if(!options.enterToEnter && nextKana) {
@@ -149,16 +152,37 @@ export default function useKanaGame() {
     results: {},
     options: {
       ...save.options,
+      hiragana: true,
+      katakana: false,
+      youon: false,
+      dakuten: false,
+      extended: false,
+      obsolete: false,
       hideComplete: false,
     },
   })), [setGameSave]);
+  
+  const learnAll = useCallback(() => setGameSave(save => {
+    const results = { ...save.results };
+    for(const kana of validKana) {
+      const result = results[kana.char];
+      results[kana.char] = {
+        ...result,
+        char: kana.char,
+        lastRound: round,
+        score: 1,
+        history: result?.history || [],
+      };
+    }
+    return { ...save, results };
+  }), [round, setGameSave, validKana]);
   
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setLastSolve(Date.now()), []);
   
   return useMemo<KanaGame>(
-    () => ({ options, setOptions, answer, setAnswer, submit, nextKana, validKana, firstTime, failed, round, results, resetProgress }),
-            [options, setOptions, answer, setAnswer, submit, nextKana, validKana, firstTime, failed, round, results, resetProgress], // eslint-disable-line @stylistic/indent
+    () => ({ options, setOptions, answer, setAnswer, submit, nextKana, validKana, firstTime, failed, round, results, resetProgress, learnAll }),
+            [options, setOptions, answer, setAnswer, submit, nextKana, validKana, firstTime, failed, round, results, resetProgress, learnAll], // eslint-disable-line @stylistic/indent
   );
 }
 

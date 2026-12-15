@@ -4,10 +4,10 @@
 		"secret": "=== Change This ==="
 	},
 	"db": {
-		"user": "boilerplate",
+		"user": "moemoekanji",
 		"host": "localhost",
-		"database": "boilerplate",
-		"password": "boilerplate",
+		"database": "moemoekanji",
+		"password": "moemoekanji",
 		"port": 5432
 	}
 }
