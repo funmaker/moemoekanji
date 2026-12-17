@@ -157,3 +157,9 @@ declare module '@mui/material/Button' {
   }
 }
 
+declare module '@mui/material/LinearProgress' {
+  interface LinearProgressPropsColorOverrides {
+    gayming: true;
+  }
+}
+

@@ -19,6 +19,7 @@ export interface KanaGame {
   firstTime: boolean;
   failed: boolean;
   round: number;
+  progress: number;
   results: KanaGameResults;
   resetProgress: () => void;
   learnAll: () => void;
@@ -177,12 +178,14 @@ export default function useKanaGame() {
     return { ...save, results };
   }), [round, setGameSave, validKana]);
   
+  const progress = useMemo(() => validKana.reduce((acc, val) => acc + (results[val.char]?.score ?? 0), 0) / validKana.length, [results, validKana]);
+  
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setLastSolve(Date.now()), []);
   
   return useMemo<KanaGame>(
-    () => ({ options, setOptions, answer, setAnswer, submit, nextKana, validKana, firstTime, failed, round, results, resetProgress, learnAll }),
-            [options, setOptions, answer, setAnswer, submit, nextKana, validKana, firstTime, failed, round, results, resetProgress, learnAll], // eslint-disable-line @stylistic/indent
+    () => ({ options, setOptions, answer, setAnswer, submit, nextKana, validKana, firstTime, failed, round, progress, results, resetProgress, learnAll }),
+            [options, setOptions, answer, setAnswer, submit, nextKana, validKana, firstTime, failed, round, progress, results, resetProgress, learnAll], // eslint-disable-line @stylistic/indent
   );
 }
 
