@@ -3,18 +3,20 @@ import { Button, Container, styled, Typography } from '@mui/material';
 import Grid from "@mui/material/Grid";
 import Box from "../components/Box";
 import Link from "../components/Link";
-import useKanaGame from "./kana/useKanaGame";
+import { formatCount } from "../helpers/utils";
+import { calculateProgress, filterKana, useKanaGameSave } from "./kana/useKanaGame";
+import { useVocabTestSave } from "./vocabulary/useVocabTest";
 
 export default function IndexPage() {
   return (
     <StyledIndexPage>
       <Box color="gayming">
         <Typography variant="body1" color="textSecondary" align="justify">
-          Welcome! Moe Moe Kanji is a collection of tools I created to help myself during
-          the process of learning Japanese. Maybe you will find them useful as well.
-          This website will not recommend you any particular method of study, so if you
-          want to learn Japanese and do not know where to start, check out guides linked
-          in <Link to="/resources" color="gayming">Resources</Link> page.
+          Welcome! Moe Moe Kanji is a collection of Free and Open Source tools I created
+          to help myself during the process of learning Japanese. Maybe you will find
+          them useful as well. This website will not recommend you any particular
+          method of study, so if you want to learn Japanese and do not know where to start,
+          check out guides linked in <Link to="/resources" color="gayming">Resources</Link> page.
         </Typography>
       </Box>
       
@@ -31,7 +33,8 @@ export default function IndexPage() {
 }
 
 function KanaBox() {
-  const { progress, options } = useKanaGame();
+  const [{ options, results }] = useKanaGameSave();
+  const progress = calculateProgress(results, filterKana(options));
   
   let mode = "";
   if(options.hiragana) mode += "H";
@@ -42,7 +45,7 @@ function KanaBox() {
   if(options.obsolete) mode += "O";
   
   return (
-    <Box title="Kana Game" watermark="仮名">
+    <Box title="Kana Game" watermark="仮名" fullHeight>
       <Typography variant="body1" color="textSecondary" align="justify">
         Learn hiragana and katakana with a memorization game that adapts to your
         progress and focuses on the characters you find hardest.
@@ -62,7 +65,7 @@ function KanaBox() {
 
 function KanjiBox() {
   return (
-    <Box title="Kanji Garden" watermark="漢字">
+    <Box title="Kanji Garden" watermark="漢字" fullHeight>
       <Typography variant="body1" color="textSecondary" align="justify">
         Look up kanji to explore their meanings, components, radicals, and mnemonics.
       </Typography>
@@ -74,21 +77,29 @@ function KanjiBox() {
 }
 
 function VocabularyBox() {
+  const [result] = useVocabTestSave();
+  
   return (
-    <Box title="Vocabulary" watermark="語彙">
+    <Box title="Vocabulary" watermark="語彙" fullHeight>
       <Typography variant="body1" color="textSecondary" align="justify">
         Estimate how many Japanese words you know with a quick vocabulary test.
       </Typography>
       <BottomButton variant="contained" color="secondary" fullWidth component={Link} to="/words">
         Check Vocabulary
       </BottomButton>
+      {result && (
+        <BottomText color="textDisabled" variant="body2">
+          <span>{formatCount(result.estimation)} words</span>
+          <span>+/- {formatCount(result.error)}</span>
+        </BottomText>
+      )}
     </Box>
   );
 }
 
 function GrammarBox() {
   return (
-    <Box title="Grammar" watermark="文法">
+    <Box title="Grammar" watermark="文法" fullHeight>
       <Typography variant="body1" color="textSecondary" align="justify">
         Get AI-powered grammar lessons on any topic you choose, using vocabulary you
         already know.
@@ -102,7 +113,7 @@ function GrammarBox() {
 
 function AnkiWebBox() {
   return (
-    <Box title="AnkiWeb" watermark="暗記">
+    <Box title="AnkiWeb" watermark="暗記" fullHeight>
       <Typography variant="body1" color="textSecondary" align="justify">
         Connect your AnkiWeb account to estimate your vocabulary based on the progress
         through the decks.
@@ -113,7 +124,7 @@ function AnkiWebBox() {
 
 function ResourcesBox() {
   return (
-    <Box title="Resources" watermark="教材">
+    <Box title="Resources" watermark="教材" fullHeight>
       <Typography variant="body1" color="textSecondary" align="justify">
         Browse a curated list of other resources for studying Japanese.
       </Typography>

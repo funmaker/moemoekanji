@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { KanaGameState } from "../routes/kana/useKanaGame";
+import { VocabTestResult } from "../routes/vocabulary/useVocabTest";
 
 export const USER_SAVE_KEY = "MoeMoeKanjiSave";
 export const USER_SAVE_VERSION = 1;
@@ -8,7 +9,8 @@ export interface UserSave {
   version: typeof USER_SAVE_VERSION;
   created: number;
   updated: number;
-  kanaGame: KanaGameState;
+  kanaGame?: KanaGameState;
+  vocabTest?: VocabTestResult;
 }
 
 export interface UserStateContextValue {
@@ -24,24 +26,6 @@ const DEFAULT_USER_SAVE: UserSave = {
   version: USER_SAVE_VERSION,
   created: 0,
   updated: 0,
-  kanaGame: {
-    round: 1,
-    options: {
-      hiragana: true,
-      katakana: true,
-      dakuten: true,
-      youon: true,
-      extended: false,
-      obsolete: false,
-      enterToEnter: false,
-      showExperimental: false,
-      hideComplete: false,
-      refreshChance: 0.5,
-      difficulty: 1,
-      historyLen: 5,
-    },
-    results: {},
-  },
 };
 
 function isRecord(value: unknown): value is Record<string, any> {

@@ -14,6 +14,7 @@ import IndexPage from "./routes/IndexPage";
 import KanaPage from "./routes/kana/KanaPage";
 import ResourcesPage from "./routes/ResourcesPage";
 import TestPage from "./routes/TestPage";
+import VocabularyPage from "./routes/vocabulary/VocabularyPage";
 import WipPage from "./routes/WipPage";
 import theme from "./theme";
 import "./globals.css";
@@ -53,7 +54,7 @@ export default function App({ initialData }: AppProps) {
                 <Route path="/"><Layout><IndexPage /></Layout></Route>
                 <Route path="/kana"><Layout><KanaPage /></Layout></Route>
                 <Route path="/kanji"><Layout><WipPage title="Kanji Garden" /></Layout></Route>
-                <Route path="/words"><Layout><WipPage title="Vocabulary" /></Layout></Route>
+                <Route path="/words"><Layout><VocabularyPage /></Layout></Route>
                 <Route path="/grammar"><Layout><WipPage title="Grammar" /></Layout></Route>
                 <Route path="/resources"><Layout><ResourcesPage /></Layout></Route>
                 <Route path="/test"><Layout><TestPage /></Layout></Route>

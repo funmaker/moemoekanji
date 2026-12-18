@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Accordion, AccordionDetails, AccordionSummary, Button, Checkbox, CheckboxProps, Collapse, Container, Divider, FormControlLabel, LinearProgress, Slider, SliderProps, styled, TextField, Typography } from '@mui/material';
+import { Accordion, AccordionDetails, AccordionSummary, Button, Checkbox, CheckboxProps, Collapse, Container, Divider, FormControlLabel, Slider, SliderProps, styled, TextField, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { css } from "@mui/styled-engine";
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -81,7 +81,7 @@ export default function KanaPage() {
     <Container>
       <PageHeader header="Kana Game" subheader="Write down the name of the displayed character. New characters will be introduced automatically as you progress through the game." />
       
-      <GameWrap $attached={!statusOpen}>
+      <GameWrap noBorder $attached={!statusOpen}>
         {callToAction}
         <Reading $firstTime={firstTime} $failed={failed}>{(firstTime || failed) && nextKana?.romaji[0]}</Reading>
         <KanaChar>{nextKana?.char || ""}</KanaChar>
@@ -89,10 +89,9 @@ export default function KanaPage() {
                      slotProps={{ htmlInput: { autoCapitalize: "off", autoComplete: "off", autoCorrect: "off" } }}
                      onChange={onAnswerChange} onKeyDown={onKeyDown} />
         {/* <Button onClick={learnAll}>Mark Completed</Button> */}
-        <ProgressValue color="textDisabled">{Math.floor(progress * 100)}%</ProgressValue>
-        <StyledProgress min={0} max={1} value={progress}
-                        variant="determinate"
-                        color={progress === 1 ? "gayming" : "primary"} />
+        <Box.ProgressBar label={`${Math.floor(progress * 100)}%`}
+                         min={0} max={1} value={progress}
+                         color={progress === 1 ? "gayming" : "primary"} />
       </GameWrap>
       
       <Accordion expanded={statusOpen} onChange={onStatsOpenChange}>
@@ -233,9 +232,7 @@ function OptionsSlider({ flag, setOptions, label, leftLabel, rightLabel, value, 
 
 const GameWrap = styled(Box, transientOptions)<{ $attached?: boolean }>(({ $attached }) => css`
   align-items: center;
-  transition: border-radius 0.15s, border-bottom-width 0.15s;
-  overflow: hidden;
-  border-bottom-width: 0;
+  transition: border-radius 0.15s;
   
   ${$attached && css`
     border-bottom-left-radius: 0;
@@ -290,19 +287,6 @@ const AnswerInput = styled(TextField)`
     text-align: center;
     font-size: 150%;
   }
-`;
-
-const ProgressValue = styled(Typography)`
-  position: absolute;
-  bottom: 0.4rem;
-  left: 0.2rem;
-`;
-
-const StyledProgress = styled(LinearProgress)`
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
 `;
 
 const PaddedDivider = styled(Divider)`

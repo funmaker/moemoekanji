@@ -13,7 +13,7 @@ export default function ResourcesPage() {
       <Grid container spacing={2} columns={{ xs: 1, lg: 2 }}>
         {resourceGroups.map((group, groupId) => (
           <Grid key={groupId} size={1}>
-            <Box title={group.title} watermark={group.watermark}>
+            <Box title={group.title} watermark={group.watermark} fullHeight>
               {group.resources.map((resource, resId) => (
                 <div key={resId}>
                   <Link to={resource.url} external>{resource.name}</Link>

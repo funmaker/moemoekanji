@@ -1,7 +1,7 @@
 import { SetStateAction, useCallback, useEffect, useMemo, useState } from "react";
 import useUserSave from "../../hooks/useUserSave";
 import kanaList from "../../helpers/kana.json";
-import { mapObject } from "../../helpers/utils";
+import { createRandom, mapObject, randomElement } from "../../helpers/utils";
 import { Kana } from "./KanaPage";
 
 export const TIME_LIMIT = 5000;
@@ -61,22 +61,27 @@ export interface KanaGameState {
   results: KanaGameResults;
 }
 
+const DEFAULT_GAME_STATE: KanaGameState = {
+  round: 1,
+  options: {
+    hiragana: true,
+    katakana: true,
+    dakuten: true,
+    youon: true,
+    extended: false,
+    obsolete: false,
+    enterToEnter: false,
+    showExperimental: false,
+    hideComplete: false,
+    refreshChance: 0.5,
+    difficulty: 1,
+    historyLen: 5,
+  },
+  results: {},
+};
+
 export default function useKanaGame() {
-  const {
-    state: {
-      kanaGame: {
-        round,
-        options,
-        results,
-      },
-    },
-    setState,
-  } = useUserSave();
-  
-  const setGameSave = useCallback((action: SetStateAction<KanaGameState>) => setState(state => ({
-    ...state,
-    kanaGame: typeof action === "function" ? action(state.kanaGame) : action,
-  })), [setState]);
+  const [{ round, options, results }, setGameSave] = useKanaGameSave();
   
   const setOptions = useCallback<KanaGameSetOptions>((key, value) => setGameSave(save => ({
     ...save,
@@ -89,13 +94,14 @@ export default function useKanaGame() {
       : save.results,
   })), [setGameSave]);
   
-  const [failed, setFailed] = useState(false);
+  const [failedChar, setFailedChar] = useState<string | null>(null);
   const [lastSolve, setLastSolve] = useState<number | null>(null);
   const [answer, setAnswerRaw] = useState("");
   
   const validKana = useMemo(() => filterKana(options), [options]);
   const nextKana = useMemo(() => findNext(results, validKana, options, round), [options, results, round, validKana]);
   const firstTime = !!nextKana && !results[nextKana.char];
+  const failed = !!nextKana && nextKana.char === failedChar;
   
   const solve = useCallback(() => {
     if(!nextKana || !lastSolve) return;
@@ -118,7 +124,7 @@ export default function useKanaGame() {
       },
     }));
     
-    setFailed(false);
+    setFailedChar(null);
     setGameSave(save => ({ ...save, round: round + 1 }));
     setAnswerRaw("");
     setLastSolve(Date.now());
@@ -133,7 +139,7 @@ export default function useKanaGame() {
       if(nextKana.romaji.includes(answer)) {
         solve();
       } else if(!firstTime && nextKana.romaji.every(romaji => !romaji.startsWith(answer))) {
-        setFailed(true);
+        setFailedChar(nextKana.char);
       }
     }
   }, [firstTime, nextKana, options.enterToEnter, solve]);
@@ -144,7 +150,7 @@ export default function useKanaGame() {
     if(nextKana.romaji.includes(answer)) {
       solve();
     } else if(!firstTime) {
-      setFailed(true);
+      setFailedChar(nextKana.char);
     }
   }, [firstTime, answer, nextKana, solve]);
   
@@ -178,7 +184,7 @@ export default function useKanaGame() {
     return { ...save, results };
   }), [round, setGameSave, validKana]);
   
-  const progress = useMemo(() => validKana.reduce((acc, val) => acc + (results[val.char]?.score ?? 0), 0) / validKana.length, [results, validKana]);
+  const progress = useMemo(() => calculateProgress(results, validKana), [results, validKana]);
   
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setLastSolve(Date.now()), []);
@@ -189,7 +195,22 @@ export default function useKanaGame() {
   );
 }
 
-function filterKana(options: KanaGameOptions): Kana[] {
+export function useKanaGameSave() {
+  const { state: { kanaGame: gameSave = DEFAULT_GAME_STATE }, setState } = useUserSave();
+  
+  const setGameSave = useCallback((action: SetStateAction<KanaGameState>) => setState(state => ({
+    ...state,
+    kanaGame: typeof action === "function" ? action(state.kanaGame ?? DEFAULT_GAME_STATE) : action,
+  })), [setState]);
+  
+  return [gameSave, setGameSave] as const;
+}
+
+export function calculateProgress(results: KanaGameResults, validKana: Kana[]) {
+  return validKana.reduce((acc, val) => acc + (results[val.char]?.score ?? 0), 0) / validKana.length;
+}
+
+export function filterKana(options: KanaGameOptions): Kana[] {
   return kanaList.filter(kana => {
     if(!options.hiragana && !kana.katakana) return false;
     if(!options.katakana && kana.katakana) return false;
@@ -202,15 +223,16 @@ function filterKana(options: KanaGameOptions): Kana[] {
 }
 
 function findNext(results: KanaGameResults, validKana: Kana[], options: KanaGameOptions, round: number): Kana | null {
+  const random = createRandom(round);
   const newKana = validKana.find(kana => !results[kana.char]) || null;
   const repeats = validKana.filter(kana => results[kana.char] && round - results[kana.char]!.lastRound >= REPEAT_AFTER_MIN)
                            .map(kana => ({ kana, score: results[kana.char]?.score || 0, cumProb: 0 }));
   
   if(validKana.length === 0) return null;
-  else if(!newKana && repeats.length === 0) return randomElement(validKana);
+  else if(!newKana && repeats.length === 0) return randomElement(validKana, random);
   else if(newKana && repeats.length === 0) return newKana;
   
-  if(Math.random() < options.refreshChance) return randomElement(repeats).kana;
+  if(random() < options.refreshChance) return randomElement(repeats, random).kana;
   
   repeats.sort((a, b) => b.score - a.score);
   let cumProb = 0;
@@ -220,16 +242,14 @@ function findNext(results: KanaGameResults, validKana: Kana[], options: KanaGame
   }
   
   if(cumProb === 0 && newKana) return newKana;
-  else if(cumProb === 0) return randomElement(repeats).kana;
+  else if(cumProb === 0) return randomElement(repeats, random).kana;
   
   const choiceTemp = newKana ? options.difficulty : Math.min(options.difficulty, cumProb);
-  const choice = Math.random() * choiceTemp;
+  const choice = random() * choiceTemp;
   
   if(choice > cumProb) return newKana;
-  else return repeats.reverse().find(rep => rep.cumProb >= choice)?.kana || randomElement(validKana);
+  else return repeats.reverse().find(rep => rep.cumProb >= choice)?.kana || randomElement(validKana, random);
 }
-
-const randomElement = <T>(array: T[]) => array[Math.floor(Math.random() * array.length)];
 
 function calculateScore(historyLen: number, result?: KanaGameResult, failed?: boolean) {
   let history = result?.history?.map(history => history.failed) || [];
