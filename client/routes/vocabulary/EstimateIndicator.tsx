@@ -1,7 +1,7 @@
 import React from "react";
 import { css } from "@mui/styled-engine";
 import { alpha, styled, Typography } from "@mui/material";
-import { formatCount } from "../../helpers/utils";
+import { formatApprox } from "../../helpers/utils";
 
 interface EstimateIndicatorProps extends React.ComponentProps<"div"> {
   estimation: number | null;
@@ -25,8 +25,8 @@ export default function EstimateIndicator({ estimation, error, total, ...rest }:
       } as React.CSSProperties} />
       <Labels>
         <Typography variant="body2" color="textDisabled">0</Typography>
-        {estimation !== null && <Estimation>{formatCount(estimation)}{error ? ` (+/- ${formatCount(error)}` : ""})</Estimation>}
-        <Typography variant="body2" color="textDisabled">{formatCount(total)}</Typography>
+        {estimation !== null && <Estimation>{formatApprox(estimation)}{error ? ` (+/- ${formatApprox(error)}` : ""})</Estimation>}
+        <Typography variant="body2" color="textDisabled">{formatApprox(total)}</Typography>
       </Labels>
     </div>
   );

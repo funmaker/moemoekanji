@@ -2,10 +2,14 @@ import React from "react";
 import { Backdrop, BackdropProps, CircularProgress, css, styled } from "@mui/material";
 import { transientOptions } from "../helpers/utils";
 
-export default function InnerBackdrop({ children, open, ...rest }: BackdropProps) {
+export interface InnerBackdropProps extends BackdropProps {
+  noDelay?: boolean;
+}
+
+export default function InnerBackdrop({ children, open, noDelay, ...rest }: InnerBackdropProps) {
   children ??= <CircularProgress size="2rem" />;
   
-  return <StyledInnerBackdrop open={open} $delayed={open} {...rest}>{children}</StyledInnerBackdrop>;
+  return <StyledInnerBackdrop open={open} $delayed={open && !noDelay} {...rest}>{children}</StyledInnerBackdrop>;
 }
 
 // Delays only showing (like Layout's backdrop), so quick loads don't flash it; hiding is immediate

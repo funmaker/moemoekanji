@@ -1,6 +1,6 @@
 import React from "react";
 import { Button, styled, Tooltip, Typography } from "@mui/material";
-import { formatCount } from "../../helpers/utils";
+import { formatApprox } from "../../helpers/utils";
 import Box from "../../components/Box";
 import { Colors } from "../../theme";
 import EstimateIndicator from "./EstimateIndicator";
@@ -19,8 +19,8 @@ export default function StepEnd({ state, onRetake }: StepEndProps) {
     <Box title="Test Completed">
       {estimation !== null && (
         <Typography color="textSecondary" gutterBottom>
-          You know approximately <Count color="secondary" component="span">{formatCount(estimation)}</Count> of the{" "}
-          {formatCount(total)} words covered by this test. (
+          You know approximately <Count color="secondary" component="span">{formatApprox(estimation)}</Count> of the{" "}
+          {formatApprox(total)} words covered by this test. (
             <Stat color="success" tooltip="Correct" value={stats.correct} />/
             <Stat color="error" tooltip="Wrong" value={stats.incorrect} />/
             <Stat color="warning" tooltip="Skipped" value={stats.skipped} />

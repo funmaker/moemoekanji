@@ -11,9 +11,10 @@ interface RequestOptions<Req> extends Omit<AxiosRequestConfig<Req>, "cancelToken
   cancelCb?: (cancel: Canceler) => void;
   waitFix?: boolean; // TODO: Need proper fix for ns_binding_aborted
   multiPart?: boolean;
+  noCSRF?: boolean;
 }
 
-export default async function requestJSON<Res = void, Req = never>({ url = "", search, cancelCb, waitFix, data, multiPart, headers, ...rest }: RequestOptions<Req> = {}): Promise<Res> {
+export default async function requestJSON<Res = void, Req = never>({ url = "", search, cancelCb, waitFix, data, multiPart, noCSRF, headers, ...rest }: RequestOptions<Req> = {}): Promise<Res> {
   if(isNode) return new Promise(() => {});
   
   if(search && typeof search !== "string") search = qsStringify(search);
@@ -54,8 +55,8 @@ export default async function requestJSON<Res = void, Req = never>({ url = "", s
       url,
       cancelToken: cancelCb ? new CancelToken(cancelCb) : undefined,
       headers: {
+        'CSRF-Token': noCSRF ? undefined : getCSRF(),
         ...headers,
-        'CSRF-Token': getCSRF(),
       },
     });
     

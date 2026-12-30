@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { KanaGameState } from "../routes/kana/useKanaGame";
 import { VocabTestResult } from "../routes/vocabulary/useVocabTest";
+import { AnkiSave } from "../components/anki/useAnkiSave";
 
 export const USER_SAVE_KEY = "MoeMoeKanjiSave";
 export const USER_SAVE_VERSION = 1;
@@ -11,6 +12,7 @@ export interface UserSave {
   updated: number;
   kanaGame?: KanaGameState;
   vocabTest?: VocabTestResult;
+  anki?: AnkiSave;
 }
 
 export interface UserStateContextValue {

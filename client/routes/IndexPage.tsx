@@ -1,9 +1,12 @@
 import React from 'react';
 import { Button, Container, styled, Typography } from '@mui/material';
 import Grid from "@mui/material/Grid";
+import AnkiDialog from "../components/anki/AnkiDialog";
+import useAnkiSave, { getUniqueWords } from "../components/anki/useAnkiSave";
 import Box from "../components/Box";
 import Link from "../components/Link";
-import { formatCount } from "../helpers/utils";
+import { formatApprox, formatCount } from "../helpers/utils";
+import useOpen from "../hooks/useOpen";
 import { calculateProgress, filterKana, useKanaGameSave } from "./kana/useKanaGame";
 import { useVocabTestSave } from "./vocabulary/useVocabTest";
 
@@ -25,7 +28,7 @@ export default function IndexPage() {
         <Grid size={1}><KanjiBox /></Grid>
         <Grid size={1}><VocabularyBox /></Grid>
         <Grid size={1}><GrammarBox /></Grid>
-        <Grid size={1}><AnkiWebBox /></Grid>
+        <Grid size={1}><AnkiBox /></Grid>
         <Grid size={1}><ResourcesBox /></Grid>
       </Grid>
     </StyledIndexPage>
@@ -47,8 +50,7 @@ function KanaBox() {
   return (
     <Box title="Kana Game" watermark="仮名" fullHeight>
       <Typography variant="body1" color="textSecondary" align="justify">
-        Learn hiragana and katakana with a memorization game that adapts to your
-        progress and focuses on the characters you find hardest.
+        Hiragana and katakana memorization game that adapts to your progress algorithmically.
       </Typography>
       <BottomButton variant="contained" color="secondary" fullWidth component={Link} to="/kana">
         Learn Kana
@@ -67,7 +69,7 @@ function KanjiBox() {
   return (
     <Box title="Kanji Garden" watermark="漢字" fullHeight>
       <Typography variant="body1" color="textSecondary" align="justify">
-        Look up kanji to explore their meanings, components, radicals, and mnemonics.
+        Kanji explorer/dictionary with meanings, radicals, and mnemonics.
       </Typography>
       <BottomButton variant="contained" color="secondary" fullWidth component={Link} to="/kanji">
         Look up Kanji
@@ -82,15 +84,15 @@ function VocabularyBox() {
   return (
     <Box title="Vocabulary" watermark="語彙" fullHeight>
       <Typography variant="body1" color="textSecondary" align="justify">
-        Estimate how many Japanese words you know with a quick vocabulary test.
+        A quick Japanese vocabulary test.
       </Typography>
       <BottomButton variant="contained" color="secondary" fullWidth component={Link} to="/words">
         Check Vocabulary
       </BottomButton>
       {result && (
         <BottomText color="textDisabled" variant="body2">
-          <span>{formatCount(result.estimation)} words</span>
-          <span>+/- {formatCount(result.error)}</span>
+          <span>{formatApprox(result.estimation)} words</span>
+          <span>+/- {formatApprox(result.error)}</span>
         </BottomText>
       )}
     </Box>
@@ -101,8 +103,7 @@ function GrammarBox() {
   return (
     <Box title="Grammar" watermark="文法" fullHeight>
       <Typography variant="body1" color="textSecondary" align="justify">
-        Get AI-powered grammar lessons on any topic you choose, using vocabulary you
-        already know.
+        AI-generated grammar exercises on any topic you choose, using vocabulary you already know.
       </Typography>
       <BottomButton variant="contained" color="secondary" fullWidth component={Link} to="/grammar">
         Study Grammar
@@ -111,13 +112,25 @@ function GrammarBox() {
   );
 }
 
-function AnkiWebBox() {
+function AnkiBox() {
+  const [anki] = useAnkiSave();
+  const { open, onOpen, onClose } = useOpen();
+  
   return (
-    <Box title="AnkiWeb" watermark="暗記" fullHeight>
+    <Box title="AnkiConnect" watermark="暗記" fullHeight>
       <Typography variant="body1" color="textSecondary" align="justify">
-        Connect your AnkiWeb account to estimate your vocabulary based on the progress
-        through the decks.
+        Sync with Anki and import words you have already reviewed.
       </Typography>
+      <BottomButton variant="contained" color="secondary" fullWidth onClick={onOpen}>
+        {anki ? "Manage Decks" : "Connect Anki"}
+      </BottomButton>
+      {anki && (
+        <BottomText color="textDisabled" variant="body2">
+          <span>{formatCount(getUniqueWords(anki).length)} words</span>
+          <span>{anki.decks.filter(deck => deck.enabled).length}/{anki.decks.length} decks</span>
+        </BottomText>
+      )}
+      <AnkiDialog open={open} onClose={onClose} />
     </Box>
   );
 }
@@ -126,7 +139,7 @@ function ResourcesBox() {
   return (
     <Box title="Resources" watermark="教材" fullHeight>
       <Typography variant="body1" color="textSecondary" align="justify">
-        Browse a curated list of other resources for studying Japanese.
+        Other tools and sites I found useful for studying Japanese.
       </Typography>
       <BottomButton variant="contained" color="secondary" fullWidth component={Link} to="/resources">
         Browse Resources

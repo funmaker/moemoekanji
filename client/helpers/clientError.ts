@@ -1,9 +1,11 @@
 import axios, { AxiosError, AxiosResponse } from "axios";
 import { toast, Id } from "react-toastify";
 import { ErrorResponse } from "../../types/api/commons";
+import { ErrorCode } from "../../types/api/errors";
 
 export class ClientError extends Error {
   status: number;
+  code: ErrorCode;
   response: AxiosResponse<ErrorResponse> | null;
   inner: any;
   isCancel: boolean;
@@ -12,13 +14,14 @@ export class ClientError extends Error {
   
   constructor(error: AxiosError<ErrorResponse> | ErrorResponse | Error) {
     const anyError = error as any;
-    const message = anyError.response?.data?.message || anyError.message || "Something Happened";
+    const message = anyError.response?.data?.message ?? anyError.message ?? "Something Happened";
     
     super(message);
     
-    this.status = anyError.response?.data?.status || anyError.status || anyError.response?.status || 0;
-    this.response = anyError.response || null;
-    this.stack = anyError.response?.data?.stack || anyError.stack || this.stack;
+    this.status = anyError.response?.data?.status ?? anyError.status ?? anyError.response?.status ?? 0;
+    this.code = anyError.response?.data?.code ?? anyError.code ?? anyError.response?.code ?? ErrorCode.INVALID;
+    this.response = anyError.response ?? null;
+    this.stack = anyError.response?.data?.stack ?? anyError.stack ?? this.stack;
     this.inner = anyError;
     this.isCancel = axios.isCancel(anyError);
   }

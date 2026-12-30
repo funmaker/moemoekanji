@@ -8,14 +8,18 @@ export const transientOptions: StyledOptions<any> = {
   shouldForwardProp: (propName: string) => !propName.startsWith('$'),
 };
 
-export function mapObject<T extends Record<string, any>>(obj: T, map: (value: T[keyof T], key: keyof T) => T[keyof T]): T {
-  return Object.fromEntries(Object.entries(obj).map(([key, value]) => [key, map(value, key)])) as T;
+export function mapObject<T extends Record<string, any>, R>(obj: T, map: (value: T[keyof T], key: keyof T) => R): { [K in keyof T]: R } {
+  return Object.fromEntries(Object.entries(obj).map(([key, value]) => [key, map(value, key)])) as { [K in keyof T]: R };
 }
 
 export function formatCount(count: number) {
+  return count.toLocaleString("en-US");
+}
+
+export function formatApprox(count: number) {
   const magnitude = Math.floor(Math.log10(Math.abs(count)));
   const precision = Math.max(1, 10 ** (magnitude - 1));
-  return (Math.round(count / precision) * precision).toLocaleString("en-US");
+  return formatCount(Math.round(count / precision) * precision);
 }
 
 /** Seeded random number generator (mulberry32). */
